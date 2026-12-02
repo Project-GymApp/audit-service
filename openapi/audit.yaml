@@ -1,0 +1,75 @@
+openapi: 3.1.0
+info:
+  title: Virtue Audit Service - C17
+  version: 1.0.0
+  description: >
+    Reporting's read of one gym's activity trail (specs/006-audit-service/contracts/activity-query.md).
+    Private network only. No caller is granted the scope until Reporting's specification adds its row
+    to 001 C21.
+servers:
+  - url: http://audit-service:8085
+security:
+  - serviceToken: []
+paths:
+  /internal/v1/activity:
+    get:
+      operationId: queryActivity
+      summary: One gym's activity, newest first
+      parameters:
+        - { name: X-Virtue-Tenant-Id, in: header, required: true, schema: { type: string, format: uuid } }
+        - { name: entityType, in: query, schema: { type: string, pattern: '^[A-Z_]{1,30}$' }, description: Given with entityId; matches the entity or the related entity }
+        - { name: entityId, in: query, schema: { type: string, format: uuid } }
+        - { name: actorStaffId, in: query, schema: { type: string, format: uuid } }
+        - { name: from, in: query, schema: { type: string, format: date-time }, description: Inclusive, by occurredAt }
+        - { name: to, in: query, schema: { type: string, format: date-time }, description: Exclusive, by occurredAt }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 200 }, description: Opaque, from the previous page }
+      responses:
+        '200':
+          description: A page of records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ActivityRecord' } }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      bearerFormat: 'JWT (typ svc+jwt, aud audit, scope audit:activity-read) - 001 C21'
+  responses:
+    Problem:
+      description: 001's problem details
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [type, title, status]
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              fields: { type: array, items: { type: string } }
+              traceId: { type: string }
+  schemas:
+    ActivityRecord:
+      type: object
+      required: [id, action, actorType, staffId, entityType, entityId, relatedType, relatedId, description, occurredAt]
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string, description: The event type }
+        actorType: { type: string, enum: [STAFF, SYSTEM] }
+        staffId: { type: [string, 'null'], format: uuid, description: Null when actorType is SYSTEM }
+        entityType: { type: string }
+        entityId: { type: [string, 'null'], format: uuid }
+        relatedType: { type: [string, 'null'] }
+        relatedId: { type: [string, 'null'], format: uuid }
+        description: { type: string, description: Spanish, rendered when recorded }
+        occurredAt: { type: string, format: date-time }
