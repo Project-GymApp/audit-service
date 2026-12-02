@@ -1,6 +1,7 @@
 import { type DynamicModule, type INestApplication, type INestApplicationContext, Module, type Type } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { ActivityModule } from './activity/activity.module';
 import { ErrorFilter } from './common/error.filter';
 import { validationPipe } from './common/validation';
 import type { AppConfig } from './config/app-config';
@@ -17,7 +18,7 @@ import { correlationMiddleware } from './observability/correlation';
  *
  * No operator port: nothing here is written by an operator.
  */
-export const API_MODULES: Type[] = [];
+export const API_MODULES: Type[] = [ActivityModule];
 export const MANAGEMENT_MODULES: Type[] = [HealthModule];
 
 /** Builds the core and runs its bootstrap hooks. Rejects before any port opens on bad configuration. */

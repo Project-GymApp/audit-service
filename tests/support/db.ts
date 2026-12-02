@@ -93,3 +93,37 @@ export async function insertRecord(client: Client, tenantId: string, occurredAt:
 export function partitionOf(when: Date): string {
   return `activity_logs_${when.toISOString().slice(0, 7).replace('-', '_')}`;
 }
+
+export interface Seed {
+  occurredAt: Date;
+  entityType?: string;
+  entityId?: string | null;
+  relatedType?: string | null;
+  relatedId?: string | null;
+  staffId?: string | null;
+  action?: string;
+}
+
+/** Inserts records for `tenantId` as audit_app, the way the service writes them. Returns their ids in order. */
+export async function seed(tenantId: string, rows: Seed[]): Promise<string[]> {
+  const app = await rawClient(appUrl());
+  try {
+    return await inTenant(app, tenantId, async () => {
+      const ids: string[] = [];
+      for (const r of rows) {
+        const { rows: out } = await app.query<{ id: string }>(
+          `INSERT INTO activity_logs (id, tenant_id, event_id, producer, action, actor_type, staff_id, entity_type,
+             entity_id, related_type, related_id, description, recognised, occurred_at)
+           VALUES (gen_random_uuid(), $1, gen_random_uuid(), split_part($2, '.', 1), $2, $3, $4, $5, $6, $7, $8, 'seeded', true, $9)
+           RETURNING id`,
+          [tenantId, r.action ?? 'people.client.updated', r.staffId ? 'STAFF' : 'SYSTEM', r.staffId ?? null,
+            r.entityType ?? 'CLIENT', r.entityId ?? null, r.relatedType ?? null, r.relatedId ?? null, r.occurredAt],
+        );
+        ids.push(out[0].id);
+      }
+      return ids;
+    });
+  } finally {
+    await app.end();
+  }
+}
