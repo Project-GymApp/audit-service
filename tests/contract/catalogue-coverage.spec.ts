@@ -16,6 +16,7 @@ const REPOS: Record<string, string> = {
   people: process.env.PEOPLE_REPO ?? join(ROOT, 'people-service'),
   auth: process.env.AUTH_REPO ?? join(ROOT, 'auth-service'),
   notification: process.env.NOTIFICATION_REPO ?? join(ROOT, 'notification-service'),
+  catalog: process.env.CATALOG_REPO ?? join(ROOT, 'catalog-service'),
 };
 
 /** The one event in the platform Audit must never receive (contracts/consumed-events.md). */

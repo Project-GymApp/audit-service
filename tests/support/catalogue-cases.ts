@@ -72,4 +72,4 @@ export function cases(): Case[] {
 
 
 /** Producers not built yet: no exchange is bound for them (contracts/consumed-events.md). */
-export const FUTURE = ['subscription', 'catalog', 'billing'];
+export const FUTURE = ['subscription', 'billing'];

@@ -29,6 +29,7 @@ export const BINDINGS: readonly Binding[] = [
   { exchange: 'virtue.people', key: 'people.#', producer: 'people' },
   { exchange: 'auth', key: 'auth.#', producer: 'auth' },
   { exchange: 'notification', key: 'notification.message.#', producer: 'notification' },
+  { exchange: 'virtue.catalog', key: 'catalog.#', producer: 'catalog' },
 ];
 
 /** The producer an exchange belongs to, or undefined for an exchange we do not bind. */

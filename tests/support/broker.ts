@@ -50,6 +50,7 @@ export const EXCHANGE: Record<string, string> = {
   people: 'virtue.people',
   auth: 'auth',
   notification: 'notification',
+  catalog: 'virtue.catalog',
 };
 
 export interface EnvelopeOptions {
