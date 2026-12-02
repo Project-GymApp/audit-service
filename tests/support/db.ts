@@ -75,3 +75,21 @@ export async function records(tenantId: string): Promise<Row[]> {
     await owner.end();
   }
 }
+
+/** Inserts one record through `client` - which must already be inside a transaction with the tenant set. */
+export async function insertRecord(client: Client, tenantId: string, occurredAt: Date = new Date()): Promise<string> {
+  const id = (await client.query<{ id: string }>('SELECT gen_random_uuid() AS id')).rows[0].id;
+  await client.query(
+    `INSERT INTO activity_logs (id, tenant_id, event_id, producer, action, actor_type, staff_id, entity_type,
+       entity_id, description, recognised, occurred_at)
+     VALUES ($1, $2, gen_random_uuid(), 'people', 'people.client.deactivated', 'SYSTEM', NULL, 'CLIENT',
+       gen_random_uuid(), 'Cliente desactivado', true, $3)`,
+    [id, tenantId, occurredAt],
+  );
+  return id;
+}
+
+/** The partition holding `when`, e.g. activity_logs_2026_12. */
+export function partitionOf(when: Date): string {
+  return `activity_logs_${when.toISOString().slice(0, 7).replace('-', '_')}`;
+}
