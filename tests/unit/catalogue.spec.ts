@@ -38,6 +38,13 @@ describe('catalogue (FR-005, FR-008-FR-011)', () => {
     expect(updated.ok && updated.row.description).toBe('Sede modificada');
   });
 
+  it("labels People's change groups", () => {
+    const mapped = map('people.client.updated', { clientId: randomUUID(), changedFields: ['person', 'profile'] });
+    expect(mapped.ok && mapped.row.description).toBe('Cliente modificado (datos personales, ficha)');
+    const staff = map('people.staff.updated', { staffId: randomUUID(), changedFields: ['position', 'hireDate'] });
+    expect(staff.ok && staff.row.description).toBe('Empleado modificado (cargo, fecha de ingreso)');
+  });
+
   it('shows an unknown changed field and an unknown code as they are', () => {
     const mapped = map('people.client.updated', { clientId: randomUUID(), changedFields: ['locker'] });
     expect(mapped.ok && mapped.row.description).toBe('Cliente modificado (locker)');

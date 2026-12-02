@@ -28,6 +28,10 @@ const FIELDS: Record<string, string> = {
   emergencyContactPhone: 'teléfono de emergencia',
   notes: 'observaciones',
   position: 'cargo',
+  // People reports changes by group, not by field (003).
+  person: 'datos personales',
+  profile: 'ficha',
+  hireDate: 'fecha de ingreso',
   positionId: 'cargo',
   mainBranch: 'sede principal',
   basePrice: 'precio base',
