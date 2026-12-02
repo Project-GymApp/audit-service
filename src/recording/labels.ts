@@ -35,6 +35,10 @@ const FIELDS: Record<string, string> = {
   positionId: 'cargo',
   mainBranch: 'sede principal',
   basePrice: 'precio base',
+  // Catalog's change names (007 contracts/events.md).
+  description: 'descripción',
+  duration: 'duración',
+  branches: 'sedes',
   durationDays: 'duración',
 };
 

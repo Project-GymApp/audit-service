@@ -45,6 +45,11 @@ describe('catalogue (FR-005, FR-008-FR-011)', () => {
     expect(staff.ok && staff.row.description).toBe('Empleado modificado (cargo, fecha de ingreso)');
   });
 
+  it("labels Catalog's change names", () => {
+    const mapped = map('catalog.plan.updated', { planId: randomUUID(), changedFields: ['description', 'duration', 'basePrice', 'branches'] });
+    expect(mapped.ok && mapped.row.description).toBe('Plan modificado (descripción, duración, precio base, sedes)');
+  });
+
   it('shows an unknown changed field and an unknown code as they are', () => {
     const mapped = map('people.client.updated', { clientId: randomUUID(), changedFields: ['locker'] });
     expect(mapped.ok && mapped.row.description).toBe('Cliente modificado (locker)');
