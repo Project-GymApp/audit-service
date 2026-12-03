@@ -18,6 +18,7 @@ describe('broker bindings', () => {
       ['auth', 'auth.#'],
       ['notification', 'notification.message.#'],
       ['virtue.catalog', 'catalog.#'],
+      ['virtue.billing', 'billing.#'],
     ]);
   });
 

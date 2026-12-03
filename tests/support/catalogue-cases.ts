@@ -61,15 +61,17 @@ export function cases(): Case[] {
     c('catalog.promotion.started', { promotionId, name: 'Enero' }, ['PROMOTION', promotionId], 'Promoción iniciada: Enero'),
     c('catalog.promotion.ended', { promotionId }, ['PROMOTION', promotionId], 'Promoción finalizada'),
     c('billing.enrollment.completed', { enrollmentId, clientId, branchId, membershipId }, ['ENROLLMENT', enrollmentId], 'Inscripción completada', ['CLIENT', clientId]),
-    c('billing.membership.created', { membershipId, clientId, planId, startDate: '2026-12-01', endDate: '2026-12-31', finalPrice: 90000 }, ['MEMBERSHIP', membershipId], 'Membresía creada', ['CLIENT', clientId]),
-    c('billing.membership.renewed', { membershipId, previousMembershipId: id(), clientId }, ['MEMBERSHIP', membershipId], 'Membresía renovada', ['CLIENT', clientId]),
+    c('billing.membership.created', { membershipId, clientId, planId, startsAt: '2026-12-01T05:00:00.000Z', endsAt: '2027-01-01T05:00:00.000Z', finalPrice: 90000 }, ['MEMBERSHIP', membershipId], 'Membresía creada', ['CLIENT', clientId]),
+    c('billing.membership.renewed', { membershipId, previousMembershipId: id(), clientId, planId, startsAt: '2027-01-01T05:00:00.000Z', endsAt: '2027-02-01T05:00:00.000Z', finalPrice: 90000 }, ['MEMBERSHIP', membershipId], 'Membresía renovada', ['CLIENT', clientId]),
     c('billing.membership.expired', { membershipId, clientId }, ['MEMBERSHIP', membershipId], 'Membresía vencida', ['CLIENT', clientId]),
-    c('billing.charge.created', { chargeId, clientId, amount: 90000, originType: 'RENEWAL', dueDate: '2026-12-31' }, ['CHARGE', chargeId], 'Cobro generado', ['CLIENT', clientId]),
-    c('billing.charge.settled', { chargeId, paymentId }, ['CHARGE', chargeId], 'Cobro pagado'),
-    c('billing.payment.registered', { paymentId, clientId, amount: 90000, paymentMethodName: 'Efectivo' }, ['PAYMENT', paymentId], 'Pago registrado (Efectivo)', ['CLIENT', clientId]),
+    c('billing.charge.created', { chargeId, clientId, amount: 90000, origin: 'RENEWAL', dueAt: '2027-01-01T05:00:00.000Z' }, ['CHARGE', chargeId], 'Cobro generado', ['CLIENT', clientId]),
+    c('billing.charge.settled', { chargeId, paymentId, clientId }, ['CHARGE', chargeId], 'Cobro pagado'),
+    c('billing.payment.registered', { paymentId, clientId, amount: 90000, paymentMethodName: 'Efectivo', receiptNumber: 7 }, ['PAYMENT', paymentId], 'Pago registrado (Efectivo)', ['CLIENT', clientId]),
+    c('billing.membership.ended', { membershipId, clientId, reason: 'Se muda' }, ['MEMBERSHIP', membershipId], 'Membresía finalizada (Se muda)', ['CLIENT', clientId]),
+    c('billing.charge.voided', { chargeId, clientId, reason: 'No volvió' }, ['CHARGE', chargeId], 'Cobro anulado (No volvió)', ['CLIENT', clientId]),
   ];
 }
 
 
 /** Producers not built yet: no exchange is bound for them (contracts/consumed-events.md). */
-export const FUTURE = ['subscription', 'billing'];
+export const FUTURE = ['subscription'];

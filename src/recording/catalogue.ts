@@ -66,7 +66,7 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'notification.message.delivered': e('MESSAGE', undefined, 'Mensaje entregado: {messageType}'),
   'notification.message.abandoned': e('MESSAGE', undefined, 'Mensaje no entregado: {messageType} ({reason})'),
 
-  // Platform Subscription, Catalog, Membership & Billing - not built yet (FR-010)
+  // Catalog (007), Membership & Billing (008); Platform Subscription not built yet (FR-010)
   'subscription.activated': e('SUBSCRIPTION', undefined, 'Suscripción activada: {planName}'),
   'subscription.changed': e('SUBSCRIPTION', undefined, 'Suscripción cambiada: {fromPlan} → {toPlan}'),
   'subscription.expired': e('SUBSCRIPTION', undefined, 'Suscripción vencida'),
@@ -84,6 +84,8 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'billing.charge.created': e('CHARGE', 'chargeId', 'Cobro generado', client),
   'billing.charge.settled': e('CHARGE', 'chargeId', 'Cobro pagado'),
   'billing.payment.registered': e('PAYMENT', 'paymentId', 'Pago registrado ({paymentMethodName})', client),
+  'billing.membership.ended': e('MEMBERSHIP', 'membershipId', 'Membresía finalizada ({reason})', client),
+  'billing.charge.voided': e('CHARGE', 'chargeId', 'Cobro anulado ({reason})', client),
 };
 
 export interface NewRecord {

@@ -51,6 +51,7 @@ export const EXCHANGE: Record<string, string> = {
   auth: 'auth',
   notification: 'notification',
   catalog: 'virtue.catalog',
+  billing: 'virtue.billing',
 };
 
 export interface EnvelopeOptions {
