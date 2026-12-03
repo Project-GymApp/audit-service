@@ -68,7 +68,8 @@ TEST_DB_URL=postgres://audit_owner:owner_password@127.0.0.1:55438/audit \
 TEST_AMQP_URL=amqp://virtue:virtue@127.0.0.1:5672/audit-test pnpm test
 ```
 
-The broker URL may name a vhost of a shared broker; the tests declare their own queue there. The
+The broker URL may name a vhost of a shared broker; the tests declare their own queue there. Never the
+default vhost, which the running platform consumes; Virtue SaaS `platform/README.md` creates `audit-test`. The
 coverage test reads 001's event catalogue and the Organization, People, Auth and Notification
 repositories (`SPECS_DIR`, `ORGANIZATION_REPO`, `PEOPLE_REPO`, `AUTH_REPO`, `NOTIFICATION_REPO`;
 default: siblings). A missing one fails the test, never skips it.
