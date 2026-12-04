@@ -73,5 +73,5 @@ export function cases(): Case[] {
 }
 
 
-/** Producers not built yet: no exchange is bound for them (contracts/consumed-events.md). */
-export const FUTURE = ['subscription'];
+/** Producers not built yet: no exchange is bound for them (contracts/consumed-events.md). None now: Platform Subscription (010) is bound. */
+export const FUTURE: string[] = [];

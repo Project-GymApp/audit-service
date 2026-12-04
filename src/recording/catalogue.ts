@@ -66,7 +66,7 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'notification.message.delivered': e('MESSAGE', undefined, 'Mensaje entregado: {messageType}'),
   'notification.message.abandoned': e('MESSAGE', undefined, 'Mensaje no entregado: {messageType} ({reason})'),
 
-  // Catalog (007), Membership & Billing (008); Platform Subscription not built yet (FR-010)
+  // Platform Subscription (010), Catalog (007), Membership & Billing (008)
   'subscription.activated': e('SUBSCRIPTION', undefined, 'Suscripción activada: {planName}'),
   'subscription.changed': e('SUBSCRIPTION', undefined, 'Suscripción cambiada: {fromPlan} → {toPlan}'),
   'subscription.expired': e('SUBSCRIPTION', undefined, 'Suscripción vencida'),

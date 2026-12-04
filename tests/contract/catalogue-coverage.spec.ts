@@ -17,10 +17,16 @@ const REPOS: Record<string, string> = {
   auth: process.env.AUTH_REPO ?? join(ROOT, 'auth-service'),
   notification: process.env.NOTIFICATION_REPO ?? join(ROOT, 'notification-service'),
   catalog: process.env.CATALOG_REPO ?? join(ROOT, 'catalog-service'),
+  subscription: process.env.SUBSCRIPTION_REPO ?? join(ROOT, 'platform-subscription-service'),
 };
 
 /** The one event in the platform Audit must never receive (contracts/consumed-events.md). */
-const NEVER_CONSUMED = new Set(['notification.message.send']);
+const NEVER_CONSUMED = new Set([
+  'notification.message.send',
+  // Permission codes of Platform Subscription, which read like two-part event types but are not events.
+  'subscription.read',
+  'subscription.manage',
+]);
 
 function files(dir: string, ext: RegExp): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -44,7 +50,9 @@ describe('catalogue coverage', () => {
 
   it.each(Object.entries(REPOS))('maps every event type %s publishes', (producer, repo) => {
     expect(existsSync(repo)).toBe(true);
-    const pattern = new RegExp(`["'](${producer}\\.[A-Za-z]+\\.[A-Za-z]+)["']`, 'g');
+    // Platform Subscription's events have two parts (`subscription.activated`), the others three.
+    const shape = producer === 'subscription' ? '[A-Za-z]+' : '[A-Za-z]+\\.[A-Za-z]+';
+    const pattern = new RegExp(`["'](${producer}\\.${shape})["']`, 'g');
     const published = new Set<string>();
     for (const file of files(join(repo, 'src'), /\.(ts|java)$/)) {
       for (const [, type] of readFileSync(file, 'utf8').matchAll(pattern)) published.add(type);
