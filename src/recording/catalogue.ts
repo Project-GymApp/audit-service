@@ -1,4 +1,4 @@
-import { UUID } from './envelope';
+import { isUUID } from 'class-validator';
 import type { Envelope } from './interfaces/envelope.interface';
 import type { Mapped } from './interfaces/new-record.interface';
 import { codeLabel, fieldLabel, isCoded } from './labels';
@@ -119,14 +119,14 @@ export function toRecord(env: Envelope): Mapped {
   if (entry.entityField) {
     const value = env.payload[entry.entityField];
     if (value === null && entry.entityNullable) entityId = null;
-    else if (typeof value === 'string' && UUID.test(value)) entityId = value.toLowerCase();
+    else if (typeof value === 'string' && isUUID(value, 'loose')) entityId = value.toLowerCase();
     else return { ok: false, reason: 'entity-id' };
   }
 
   let relatedId: string | null = null;
   if (entry.related) {
     const value = env.payload[entry.related.field];
-    if (typeof value !== 'string' || !UUID.test(value)) return { ok: false, reason: 'entity-id' };
+    if (typeof value !== 'string' || !isUUID(value, 'loose')) return { ok: false, reason: 'entity-id' };
     relatedId = value.toLowerCase();
   }
 

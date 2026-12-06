@@ -1,11 +1,11 @@
 import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { isUUID } from 'class-validator';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import type { ScopedRequest } from '../interfaces/scoped-request.interface';
 import { ApiError } from '../errors/api-error';
 import type { AppConfig } from '../../config/app-config';
 import { setContextTenant } from '../../observability/correlation';
-import { UUID } from '../../recording/envelope';
 
 /** This service's id: the `aud` of every service token for it (001 C21). */
 export const AUDIENCE = 'audit';
@@ -51,7 +51,7 @@ export class ServiceTokenGuard implements CanActivate {
     if (!scopes.includes(SCOPE)) throw ApiError.forbidden();
 
     const tenant = req.header(TENANT_HEADER);
-    if (!tenant || !UUID.test(tenant)) throw ApiError.badRequest(['X-Virtue-Tenant-Id']);
+    if (!tenant || !isUUID(tenant, 'loose')) throw ApiError.badRequest(['X-Virtue-Tenant-Id']);
     req.tenantId = tenant.toLowerCase();
     setContextTenant(req.tenantId);
     return true;

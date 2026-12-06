@@ -1,20 +1,28 @@
-/**
- * 001's envelope, checked at the trust boundary (contracts/consumed-events.md,
- * *Envelope rules*). A message breaking a rule is set aside with that rule's
- * code - never recorded, never guessed (FR-014).
- */
-import type { Parsed } from './interfaces/envelope.interface';
+import { ValidationFailed, parseAs } from '../common/validation/parse-as';
+import { ActivityEnvelopeDto } from './dto/activity-envelope.dto';
+import type { Parsed, SetAsideReason } from './interfaces/envelope.interface';
 
-export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const EVENT_TYPE = /^[a-z]+(\.[A-Za-z]+){1,4}$/;
-const ISO_8601 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-/** An action dated further ahead than this is a broken clock, not an action (research R-205). */
-const MAX_FUTURE_MS = 24 * 60 * 60 * 1000;
+/**
+ * Which rule a failing field breaks, in the order the rules are checked: when
+ * several break, the first one named here is the reason given.
+ */
+const RULES: ReadonlyArray<readonly [SetAsideReason, readonly string[]]> = [
+  ['tenant', ['tenantId']],
+  ['event-id', ['eventId']],
+  ['occurred-at', ['occurredAt']],
+  ['actor', ['actorType', 'actorStaffId']],
+  ['event-type', ['eventType', 'producer']],
+];
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** `producer` is the one the message's exchange belongs to; the event type must carry it. */
-export function parseEnvelope(body: Buffer, producer: string | undefined, now: Date = new Date()): Parsed {
+/**
+ * 001's envelope, checked at the trust boundary (contracts/consumed-events.md,
+ * *Envelope rules*). A message breaking a rule is set aside with that rule's
+ * code - never recorded, never guessed (FR-014). `producer` is the one the
+ * message's exchange belongs to; the event type must carry it.
+ */
+export function parseEnvelope(body: Buffer, producer: string | undefined): Parsed {
   let raw: unknown;
   try {
     raw = JSON.parse(body.toString('utf8'));
@@ -23,36 +31,27 @@ export function parseEnvelope(body: Buffer, producer: string | undefined, now: D
   }
   if (!isObject(raw)) return { ok: false, reason: 'not-json' };
 
-  const { tenantId, eventId, occurredAt, actorType, actorStaffId, eventType, payload } = raw;
-
-  if (typeof tenantId !== 'string' || !UUID.test(tenantId)) return { ok: false, reason: 'tenant' };
-  if (typeof eventId !== 'string' || !UUID.test(eventId)) return { ok: false, reason: 'event-id' };
-
-  const when = typeof occurredAt === 'string' && ISO_8601.test(occurredAt) ? new Date(occurredAt) : undefined;
-  if (!when || Number.isNaN(when.getTime()) || when.getTime() - now.getTime() > MAX_FUTURE_MS) {
-    return { ok: false, reason: 'occurred-at' };
-  }
-
-  const staff = actorStaffId ?? null;
-  const actorOk =
-    (actorType === 'STAFF' && typeof staff === 'string' && UUID.test(staff)) || (actorType === 'SYSTEM' && staff === null);
-  if (!actorOk) return { ok: false, reason: 'actor' };
-
-  if (typeof eventType !== 'string' || !EVENT_TYPE.test(eventType) || !producer || eventType.split('.')[0] !== producer) {
-    return { ok: false, reason: 'event-type' };
+  let e: ActivityEnvelopeDto;
+  try {
+    e = parseAs(ActivityEnvelopeDto, { ...raw, producer });
+  } catch (err) {
+    if (!(err instanceof ValidationFailed)) throw err;
+    const rule = RULES.find(([, fields]) => fields.some((f) => err.fields.includes(f)));
+    // Every validated field belongs to a rule; a miss would be a field added without one.
+    return { ok: false, reason: rule ? rule[0] : 'not-json' };
   }
 
   return {
     ok: true,
     envelope: {
-      eventId: eventId.toLowerCase(),
-      eventType,
-      producer,
-      tenantId: tenantId.toLowerCase(),
-      occurredAt: when,
-      actorType,
-      actorStaffId: typeof staff === 'string' ? staff.toLowerCase() : null,
-      payload: isObject(payload) ? payload : {},
+      eventId: e.eventId.toLowerCase(),
+      eventType: e.eventType,
+      producer: e.producer,
+      tenantId: e.tenantId.toLowerCase(),
+      occurredAt: new Date(e.occurredAt),
+      actorType: e.actorType,
+      actorStaffId: typeof e.actorStaffId === 'string' ? e.actorStaffId.toLowerCase() : null,
+      payload: isObject(e.payload) ? e.payload : {},
     },
   };
 }
