@@ -42,6 +42,7 @@ export class PartitionMaintenance {
     try {
       await this.transaction.system(async (em) => {
         for (let ahead = 0; ahead <= MONTHS_AHEAD; ahead++) {
+          // A SECURITY DEFINER function creating a partition: DDL, which no entity can express.
           await em.query('SELECT ensure_activity_partition($1::date)', [monthStart(now, ahead)]);
         }
       });
@@ -54,6 +55,7 @@ export class PartitionMaintenance {
   /** True when next month's partition exists: what readiness asks. */
   async nextMonthExists(now: Date = new Date()): Promise<boolean> {
     const name = `activity_logs_${monthStart(now, 1).slice(0, 7).replace('-', '_')}`;
+    // Asks the catalogue whether a table exists, which no entity can express.
     const rows: { ok: boolean }[] = await this.transaction.system((em) => em.query('SELECT to_regclass($1) IS NOT NULL AS ok', [name]));
     return rows[0].ok;
   }

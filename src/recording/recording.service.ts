@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { TenantTransaction } from '../database/tenant-transaction.service';
+import { ActivityLog } from './entities/activity-log.entity';
 import type { NewRecord } from './interfaces/new-record.interface';
 
 /**
  * The only write this service ever makes (research R-204).
  *
  * Inside the event's own gym scope, so the policy's WITH CHECK refuses a row
- * for any other gym. `ON CONFLICT DO NOTHING` makes the record its own
- * idempotency marker: a redelivery inserts nothing and is reported as such.
+ * for any other gym. The insert ignores a conflict, which makes the record its
+ * own idempotency marker: a redelivery hits `activity_logs_once`, inserts
+ * nothing, returns no row and is reported as a duplicate. (The other key, the
+ * id, is fresh on every attempt and cannot be the one that conflicts.)
  */
 @Injectable()
 export class RecordingService {
@@ -16,16 +19,15 @@ export class RecordingService {
 
   async record(row: NewRecord): Promise<'recorded' | 'duplicate'> {
     return this.transaction.run(row.tenantId, async (em) => {
-      const inserted: unknown[] = await em.query(
-        `INSERT INTO activity_logs (id, tenant_id, event_id, producer, action, actor_type, staff_id,
-           entity_type, entity_id, related_type, related_id, description, recognised, occurred_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-         ON CONFLICT (tenant_id, event_id, occurred_at) DO NOTHING
-         RETURNING id`,
-        [randomUUID(), row.tenantId, row.eventId, row.producer, row.action, row.actorType, row.staffId,
-          row.entityType, row.entityId, row.relatedType, row.relatedId, row.description, row.recognised, row.occurredAt],
-      );
-      return inserted.length === 1 ? 'recorded' : 'duplicate';
+      const { raw } = await em
+        .createQueryBuilder()
+        .insert()
+        .into(ActivityLog)
+        .values({ id: randomUUID(), ...row })
+        .orIgnore()
+        .returning('id')
+        .execute();
+      return (raw as unknown[]).length === 1 ? 'recorded' : 'duplicate';
     });
   }
 }
