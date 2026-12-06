@@ -71,11 +71,11 @@ describe('two gyms never meet (US5)', () => {
   });
 
   describe('schema audit', () => {
-    it('every table but schema_migrations is a forced-RLS table or a partition of one', async () => {
+    it('every table but migrations is a forced-RLS table or a partition of one', async () => {
       const { rows } = await owner.query<{ relname: string; rls: boolean; forced: boolean; partition: boolean }>(
         `SELECT c.relname, c.relrowsecurity AS rls, c.relforcerowsecurity AS forced, c.relispartition AS partition
            FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-          WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND c.relname <> 'schema_migrations'`);
+          WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p') AND c.relname <> 'migrations'`);
       const parents = rows.filter((r) => !r.partition);
       expect(parents.map((r) => r.relname)).toEqual(['activity_logs']);
       expect(parents.every((r) => r.rls && r.forced)).toBe(true);
