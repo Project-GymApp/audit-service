@@ -3,7 +3,7 @@ import type { Client } from 'pg';
 import { appUrl, inTenant, insertRecord, ownerUrl, rawClient } from '../support/db';
 
 /**
- * User Story 5, FR-026, SC-006: 002's isolation guarantees, ported by name
+ * The platform's isolation guarantees, ported by name from Organization
  * (database role, RLS direct, tenant variable required, RLS write guard,
  * schema audit), proven as audit_app through a raw client - so they cannot
  * depend on application code.

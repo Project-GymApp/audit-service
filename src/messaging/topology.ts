@@ -2,11 +2,9 @@ import type { Channel } from 'amqplib';
 import type { Binding } from './interfaces/binding.interface';
 
 /**
- * Research R-206; contracts/consumed-events.md, *Subscription*.
- *
  * One durable queue bound to each producer's topic exchange by that producer's
  * own prefix - so a new event type a producer ships reaches the trail with no
- * change here (FR-011).
+ * change here.
  *
  * The `notification` binding is deliberately narrow. That exchange also
  * carries Auth's delivery requests (`message.send`), the only messages in the

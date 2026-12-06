@@ -8,7 +8,7 @@ import { ActivityQueryDto } from './dto/activity-query.dto';
 import type { Cursor } from './interfaces/cursor.interface';
 
 /**
- * C17 (contracts/activity-query.md) - Reporting's read of one gym's trail. The
+ * Reporting's read of one gym's trail. The
  * guard runs before validation, so every 400 is given only to a verified caller.
  */
 @Controller('internal/v1/activity')

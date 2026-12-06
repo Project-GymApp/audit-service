@@ -3,9 +3,9 @@ import { join, resolve } from 'node:path';
 import { CATALOGUE } from '../../src/recording/catalogue';
 
 /**
- * Research R-211: the catalogue covers every event type 001 routes to Audit,
+ * The catalogue covers every event type the platform routes to Audit,
  * and every event type the four running producers actually publish. Read from
- * the specification and the producers' own repositories, the way 004 checks
+ * the specification and the producers' own repositories, the way Auth checks
  * its contracts against its neighbours. A missing repository fails; it never
  * skips - a coverage test that can silently cover nothing is worse than none.
  */
@@ -20,7 +20,7 @@ const REPOS: Record<string, string> = {
   subscription: process.env.SUBSCRIPTION_REPO ?? join(ROOT, 'platform-subscription-service'),
 };
 
-/** The one event in the platform Audit must never receive (contracts/consumed-events.md). */
+/** The one event in the platform Audit must never receive. */
 const NEVER_CONSUMED = new Set([
   'notification.message.send',
   // Permission codes of Platform Subscription, which read like two-part event types but are not events.

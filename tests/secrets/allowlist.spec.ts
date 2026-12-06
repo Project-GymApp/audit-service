@@ -5,7 +5,7 @@ import { RunningService } from '../support/service';
 import { waitFor } from '../support/wait';
 
 /**
- * FR-009, SC-009: only a type's allowlisted fields reach the trail. Every
+ * Only a type's allowlisted fields reach the trail. Every
  * catalogued type is published with its payload salted by values that must
  * never be recorded, and none may appear in a record, a log line or a metric.
  */

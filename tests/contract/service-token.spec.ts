@@ -3,9 +3,9 @@ import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
 /**
- * 001 C21, *Contract tests*, on C17: no token, a staff session, a token for
- * another audience and an expired one are 401; a token without the scope is
- * 403; the right token answers (FR-020, FR-021).
+ * The service-token contract on the activity query: no token, a staff session,
+ * a token for another audience and an expired one are 401; a token without the
+ * scope is 403; the right token answers.
  */
 describe('C17 accepts only a service token for audit with its scope', () => {
   let issuer: TestIssuer;

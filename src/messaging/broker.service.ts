@@ -4,9 +4,9 @@ import type { Delivery, MessageHandler } from './interfaces/delivery.interface';
 import { declareTopology } from './topology';
 
 /**
- * Owns the broker connection and keeps it alive (FR-023-FR-025).
+ * Owns the broker connection and keeps it alive.
  *
- * `start()` never throws: the service starts, and serves C17, with the broker
+ * `start()` never throws: the service starts, and serves the activity query, with the broker
  * unreachable. A drop schedules a reconnect, and the consumer is re-attached
  * after every one, so a broker outage delays recording and loses nothing -
  * events wait in the durable queue.
@@ -16,7 +16,7 @@ import { declareTopology } from './topology';
  * - `retry`: this service is unwell (its database is down). The message goes
  *   back to the queue and consumption pauses, with backoff, until a later
  *   attempt succeeds - so an outage never spins through the backlog or
- *   dead-letters it (research R-207).
+ *   dead-letters it.
  */
 const MAX_PAUSE_MS = 30_000;
 
@@ -132,7 +132,7 @@ export class BrokerService {
 
   /**
    * Publishes `body` byte-for-byte, with `headers`, and resolves on the broker's
-   * confirm. Used to set an event aside without altering it (research R-207).
+   * confirm. Used to set an event aside without altering it.
    */
   publishRaw(exchange: string, routingKey: string, body: Buffer, headers: Record<string, string>): Promise<void> {
     const channel = this.publishChannel;

@@ -5,7 +5,7 @@ import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
 /**
- * SC-008, scaled to test time: one gym with 100,000 records among 1,000,000.
+ * The activity query at scale, scaled to test time: one gym with 100,000 records among 1,000,000.
  * The criterion is 10 million in all; a tenth of it keeps the suite runnable,
  * and the queries are index walks whose cost does not grow with other gyms' rows.
  */

@@ -4,7 +4,7 @@ import { PartitionMaintenance } from '../partitions/partition-maintenance.servic
 
 /**
  * Ready when this service's own database answers and next month's partition
- * exists (research R-205, R-210). The broker is not part of readiness: C17
+ * exists. The broker is not part of readiness: the activity query
  * needs only the database, and recording resumes on reconnection. A failure
  * carries no detail - a driver error can name hosts and roles.
  */

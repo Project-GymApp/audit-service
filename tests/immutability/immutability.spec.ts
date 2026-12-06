@@ -3,7 +3,7 @@ import type { Client } from 'pg';
 import { appUrl, inTenant, insertRecord, ownerUrl, partitionOf, rawClient } from '../support/db';
 
 /**
- * User Story 2, FR-013, SC-003: no role can change or remove a record - not
+ * No role can change or remove a record - not
  * the application role (no grant), and not the owner (triggers) - on the
  * parent table or directly on a partition, including one created long after
  * the migration ran.

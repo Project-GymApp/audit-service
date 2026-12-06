@@ -4,7 +4,7 @@ import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
 /**
- * FR-019, SC-006: as gym A, gym B's entity, staff member and period read
+ * As gym A, gym B's entity, staff member and period read
  * exactly like identifiers that never existed.
  */
 describe('C17 never crosses gyms', () => {

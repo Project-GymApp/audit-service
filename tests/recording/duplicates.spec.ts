@@ -4,7 +4,7 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { settle, waitFor } from '../support/wait';
 
-/** User Story 3, FR-012, SC-002: however often an event arrives, it is one record. */
+/** However often an event arrives, it is one record. */
 describe('a duplicate delivery never becomes a duplicate record (US3)', () => {
   let broker: TestBroker;
 

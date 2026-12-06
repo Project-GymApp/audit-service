@@ -8,7 +8,7 @@ import { RunningService } from '../support/service';
 import { settle, waitFor } from '../support/wait';
 
 /**
- * User Story 4, FR-023-FR-025, SC-004: nothing in the platform waits for this
+ * Nothing in the platform waits for this
  * service, and no outage - of the service, its database or the broker - loses
  * or sets aside an event.
  */

@@ -12,10 +12,10 @@ import { correlationMiddleware } from './observability/correlation';
 import { SharedModule } from './shared.module';
 
 /**
- * Two listeners (research R-201), each its own Nest application over the one
+ * Two listeners, each its own Nest application over the one
  * core:
  *
- * - 8085  `/internal/v1/activity` (C17), for Reporting only
+ * - 8085  `/internal/v1/activity`, for Reporting only
  * - 8185  health and metrics
  *
  * No operator port: nothing here is written by an operator.

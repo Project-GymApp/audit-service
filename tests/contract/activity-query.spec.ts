@@ -3,7 +3,7 @@ import { seed } from '../support/db';
 import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
-/** contracts/activity-query.md: C17's filters, order, paging and refusals (FR-017-FR-022). */
+/** The activity query's filters, order, paging and refusals, as its contract states them. */
 interface Item {
   id: string;
   action: string;

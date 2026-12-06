@@ -5,7 +5,7 @@ import { ActivityLog } from './entities/activity-log.entity';
 import type { NewRecord } from './interfaces/new-record.interface';
 
 /**
- * The only write this service ever makes (research R-204).
+ * The only write this service ever makes.
  *
  * Inside the event's own gym scope, so the policy's WITH CHECK refuses a row
  * for any other gym. The insert ignores a conflict, which makes the record its

@@ -5,7 +5,7 @@ import { BrokerService } from './broker.service';
 
 /**
  * One broker connection for the process. Connects at bootstrap without ever
- * throwing (FR-025) and closes before the pool, so in-flight messages are
+ * throwing and closes before the pool, so in-flight messages are
  * requeued rather than half-recorded.
  */
 @Module({

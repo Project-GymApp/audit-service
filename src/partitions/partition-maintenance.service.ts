@@ -4,14 +4,14 @@ import type { AppConfig } from '../config/app-config';
 import { Logger, errorCode } from '../observability/logging';
 import { TenantTransaction } from '../database/tenant-transaction.service';
 
-/** How many months beyond the current one always exist (research R-205). */
+/** How many months beyond the current one always exist. */
 export const MONTHS_AHEAD = 2;
 
 /**
  * Keeps this month's partition and the next two in existence, at start and on
  * an interval, through `ensure_activity_partition` (migration 002). It creates
- * and never detaches or drops: retention is undecided (Constitution open
- * decision 21), and the table refuses deletion anyway.
+ * and never detaches or drops: retention is not decided yet, and the table
+ * refuses deletion anyway.
  *
  * A failed run is logged and retried on the next tick; readiness reports a
  * missing next month, so an operator sees it long before it matters.

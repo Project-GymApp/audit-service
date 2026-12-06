@@ -8,7 +8,7 @@ import { PartitionsModule } from './partitions/partitions.module';
 import { RecordingModule } from './recording/recording.module';
 
 /**
- * Everything the two listeners share, built once (as 004's R-014): the
+ * Everything the two listeners share, built once: the
  * configuration, the pool and partition maintenance, the broker, the recorder
  * and the metrics registry exist exactly once, and their lifecycle hooks run
  * once. Recording lives here, not in a listener: it is not an HTTP concern.

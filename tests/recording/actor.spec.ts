@@ -4,7 +4,7 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { waitFor } from '../support/wait';
 
-/** FR-007: a record names a staff member exactly when the event's actor is staff. */
+/** A record names a staff member exactly when the event's actor is staff. */
 describe('actor', () => {
   let service: RunningService;
   let broker: TestBroker;

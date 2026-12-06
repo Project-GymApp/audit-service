@@ -1,5 +1,5 @@
 /**
- * Spanish labels for the names and codes an event may carry (research R-208).
+ * Spanish labels for the names and codes an event may carry.
  * A name or code not listed is shown as it is: a plainly worded entry beats a
  * gap, and an unknown label is a missing row here, not a reason to refuse.
  */
@@ -35,7 +35,7 @@ const FIELDS: Record<string, string> = {
   positionId: 'cargo',
   mainBranch: 'sede principal',
   basePrice: 'precio base',
-  // Catalog's change names (007 contracts/events.md).
+  // The names of the fields a Catalog change event lists.
   description: 'descripción',
   duration: 'duración',
   branches: 'sedes',

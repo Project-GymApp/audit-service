@@ -17,9 +17,9 @@ const RULES: ReadonlyArray<readonly [SetAsideReason, readonly string[]]> = [
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * 001's envelope, checked at the trust boundary (contracts/consumed-events.md,
- * *Envelope rules*). A message breaking a rule is set aside with that rule's
- * code - never recorded, never guessed (FR-014). `producer` is the one the
+ * The platform's event envelope, checked at the trust boundary. A message
+ * breaking a rule is set aside with that rule's code - never recorded, never
+ * guessed. `producer` is the one the
  * message's exchange belongs to; the event type must carry it.
  */
 export function parseEnvelope(body: Buffer, producer: string | undefined): Parsed {

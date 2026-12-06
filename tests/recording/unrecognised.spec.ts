@@ -4,7 +4,7 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { waitFor } from '../support/wait';
 
-/** FR-011: a new event type a producer ships is recorded, generically, not set aside. */
+/** A new event type a producer ships is recorded, generically, not set aside. */
 describe('an unrecognised event type', () => {
   let service: RunningService;
   let broker: TestBroker;

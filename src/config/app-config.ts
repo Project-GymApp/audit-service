@@ -21,13 +21,13 @@ export class AppConfig {
   @IsString() @MinLength(1) BROKER_URL!: string;
   @PositiveInt() @Max(1000) CONSUMER_PREFETCH = 50;
 
-  // --- C17 (001 C21): service tokens are verified locally against Auth's key set.
+  // --- Activity query callers: service tokens are verified locally against Auth's key set.
   @IsUrl() AUTH_JWKS_URL!: string;
 
-  // --- Partitions (research R-205)
+  // --- Partitions
   @PositiveInt() PARTITION_MAINTENANCE_INTERVAL_MS = 86_400_000;
 
-  // --- Ports (research R-201). No operator port.
+  // --- Ports. No operator port.
   @Port() APP_PORT = 8085;
   @Port() MANAGEMENT_PORT = 8185;
 }

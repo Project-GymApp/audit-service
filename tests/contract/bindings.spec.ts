@@ -6,8 +6,7 @@ import { RunningService } from '../support/service';
 import { settle, waitFor } from '../support/wait';
 
 /**
- * Research R-206, contracts/consumed-events.md *Subscription*: the queue's
- * bindings are exactly the contract's, and Auth's delivery requests - which
+ * The queue's bindings are exactly the contract's, and Auth's delivery requests - which
  * carry capabilities - never reach this service.
  */
 describe('broker bindings', () => {

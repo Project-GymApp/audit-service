@@ -5,9 +5,8 @@ import { envelope } from '../support/broker';
 import { cases } from '../support/catalogue-cases';
 
 /**
- * The mapping from event to record, for every type in
- * contracts/consumed-events.md - including the producers not built yet, which
- * no exchange delivers today (FR-010).
+ * The mapping from event to record, for every type in the event contract -
+ * including the producers not built yet, which no exchange delivers today.
  */
 function map(type: string, payload: Record<string, unknown>, staffId?: string | null) {
   const parsed = parseEnvelope(Buffer.from(JSON.stringify(envelope(type, payload, { staffId }))), type.split('.')[0]);

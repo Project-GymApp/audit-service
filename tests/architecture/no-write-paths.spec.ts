@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * User Story 2: the only write in this service is the insert of a new record.
+ * The only write in this service is the insert of a new record.
  * No statement anywhere changes or removes one, no route accepts anything but
  * GET, and partition maintenance never detaches or drops a month.
  */

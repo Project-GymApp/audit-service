@@ -4,11 +4,11 @@ import type { Mapped } from './interfaces/new-record.interface';
 import { codeLabel, fieldLabel, isCoded } from './labels';
 
 /**
- * From event to record: contracts/consumed-events.md, *Catalogue*, as code
- * (research R-208). For each type: what the record is about, what else it
+ * From event to record, for every event type the platform routes here.
+ * For each type: what the record is about, what else it
  * concerns, the payload fields it may read (the allowlist), and the Spanish
  * description. **No payload field outside a type's allowlist is ever read**
- * (FR-009) - which is what keeps a field a producer adds tomorrow out of the
+ * - which is what keeps a field a producer adds tomorrow out of the
  * trail.
  *
  * The description is rendered here, at write time, and stored: a record says
@@ -106,7 +106,7 @@ export function toRecord(env: Envelope): Mapped {
   const entry = CATALOGUE[env.eventType];
 
   if (!entry) {
-    // FR-011: recorded, generically, with nothing read from the payload.
+    // A type not catalogued yet: recorded, generically, with nothing read from the payload.
     const kind = (env.eventType.split('.')[1] ?? 'unknown').toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 30) || 'UNKNOWN';
     return {
       ok: true,

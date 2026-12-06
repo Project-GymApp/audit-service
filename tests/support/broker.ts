@@ -44,7 +44,7 @@ export class TestBroker {
   }
 }
 
-/** The exchange each producer publishes to (contracts/consumed-events.md). */
+/** The exchange each producer publishes to. */
 export const EXCHANGE: Record<string, string> = {
   organization: 'virtue.organization',
   people: 'virtue.people',
@@ -62,7 +62,7 @@ export interface EnvelopeOptions {
   staffId?: string | null;
 }
 
-/** 001's envelope for `eventType`; a staff actor unless `staffId` is null. */
+/** The platform's event envelope for `eventType`; a staff actor unless `staffId` is null. */
 export function envelope(eventType: string, payload: Record<string, unknown>, options: EnvelopeOptions = {}) {
   const staffId = options.staffId === undefined ? randomUUID() : options.staffId;
   return {

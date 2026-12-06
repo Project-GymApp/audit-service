@@ -9,8 +9,8 @@ Specification: `specs/006-audit-service` in the Virtue SaaS repository: `spec.md
 
 ## Architecture
 
-NestJS 11 on Node 24 · PostgreSQL through `pg` (no ORM) · RabbitMQ through `amqplib` · `jose` for
-C21 tokens · `@nestjs/config` and `class-validator` · `@nestjs/terminus` · `prom-client`.
+NestJS 11 on Node 24 · PostgreSQL through TypeORM 1.1 (own `DataSource`, no `@nestjs/typeorm`) · RabbitMQ through
+`amqplib` · `jose` for C21 tokens · `@nestjs/config` and `class-validator` · `@nestjs/terminus` · `prom-client`.
 
 | Port | Surface |
 |---|---|
@@ -27,7 +27,8 @@ src/
   activity/             C17: query DTO, cursor, keyset read - 8085 only
   messaging/            the broker connection, the activity queue, its four bindings, the dead-letter path
   partitions/           monthly partition maintenance
-  database/             withTenant()/asSystem(), TypeORM data source, migrations (database/migrations/sql/)
+  database/             TenantTransaction (run/system), the TypeORM data source, migrations: 001 roles,
+                        002 activity_logs (partitions, RLS, immutability triggers)
   health/  observability/  common/  config/
 openapi/audit.yaml      C17; tests/contract/openapi-conformance.spec.ts holds the code to it
 ```
@@ -42,7 +43,7 @@ openapi/audit.yaml      C17; tests/contract/openapi-conformance.spec.ts holds th
    wider. `tests/contract/bindings.spec.ts`.
 3. **A payload field outside a type's allowlist.** `src/recording/catalogue.ts` reads only the fields
    a type's template names. `tests/secrets/allowlist.spec.ts` salts every type.
-4. **`BYPASSRLS`, a client obtained outside `withTenant()`/`asSystem()`, an ORM, a cache.**
+4. **`BYPASSRLS`, a connection, data source or repository obtained outside `TenantTransaction`, a cache.**
    `tests/isolation/`, `tests/architecture/db-access.spec.ts`, ESLint.
 
 ## Local development
@@ -54,6 +55,9 @@ cp .env.example .env
 pnpm migrate
 pnpm start:dev
 ```
+
+`pnpm migrate` runs the TypeORM migrations in `src/database/migrations/` as the owner, each carrying
+its SQL file from `sql/` unchanged; history is TypeORM's `migrations` table.
 
 Running with the other services: Virtue SaaS `platform/README.md`. A C17 token until Reporting exists:
 `AUTH_SIGNING_KEYS_DIR=<auth keys> pnpm dev:token`.

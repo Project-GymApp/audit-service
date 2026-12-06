@@ -7,13 +7,13 @@ import { ApiError } from '../errors/api-error';
 import type { AppConfig } from '../../config/app-config';
 import { setContextTenant } from '../../observability/correlation';
 
-/** This service's id: the `aud` of every service token for it (001 C21). */
+/** This service's id: the `aud` of every service token for it. */
 export const AUDIENCE = 'audit';
 export const SCOPE = 'audit:activity-read';
 export const TENANT_HEADER = 'x-virtue-tenant-id';
 
 /**
- * C21's verification, locally against Auth's published keys (research R-209):
+ * A service token, verified locally against Auth's published keys:
  * RS256, issuer `virtue-auth`, typ `svc+jwt`, `token_use` service, audience
  * `audit`, 30 s of skew - else 401; the scope - else 403. Only then is the gym
  * header read, so an unauthenticated caller learns nothing from a 400.

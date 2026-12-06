@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { Counter, Gauge, Registry } from 'prom-client';
 
 /**
- * Research R-210. No tenant label: tenant identity is in logs and traces
- * (Constitution X), without a series per gym. No label carries an identifier
+ * No tenant label: tenant identity is in logs and traces,
+ * without a series per gym. No label carries an identifier
  * or a payload value; `type` is an event type, `reason` a closed set of codes.
  */
 @Injectable()
