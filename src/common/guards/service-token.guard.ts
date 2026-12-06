@@ -1,21 +1,16 @@
 import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Request } from 'express';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { ApiError } from '../common/error.filter';
-import type { AppConfig } from '../config/app-config';
-import { setContextTenant } from '../observability/correlation';
-import { UUID } from '../recording/envelope';
+import type { ScopedRequest } from '../interfaces/scoped-request.interface';
+import { ApiError } from '../errors/api-error';
+import type { AppConfig } from '../../config/app-config';
+import { setContextTenant } from '../../observability/correlation';
+import { UUID } from '../../recording/envelope';
 
 /** This service's id: the `aud` of every service token for it (001 C21). */
 export const AUDIENCE = 'audit';
 export const SCOPE = 'audit:activity-read';
 export const TENANT_HEADER = 'x-virtue-tenant-id';
-
-/** The gym a verified caller named, attached to the request. */
-export interface ScopedRequest extends Request {
-  tenantId?: string;
-}
 
 /**
  * C21's verification, locally against Auth's published keys (research R-209):

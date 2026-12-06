@@ -25,20 +25,7 @@ const EXPORTED_TYPE = /^export (interface|type) /m;
 
 /** Files not yet split; empties by T059, then this list goes. */
 const PENDING: string[] = [
-  "activity/activity-query.dto.ts",
-  "activity/activity.query.ts",
-  "activity/service-token.guard.ts",
-  "app.ts",
-  "broker/broker.ts",
-  "broker/topology.ts",
-  "common/error.filter.ts",
-  "core.module.ts",
   "database/db.ts",
-  "health/health.controller.ts",
-  "observability/correlation.ts",
-  "observability/logging.ts",
-  "recording/catalogue.ts",
-  "recording/envelope.ts",
 ];
 
 function violations(): string[] {

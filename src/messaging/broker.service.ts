@@ -1,5 +1,6 @@
 import amqplib, { type Channel, type ChannelModel, type ConfirmChannel, type ConsumeMessage } from 'amqplib';
 import { Logger, errorCode } from '../observability/logging';
+import type { Delivery, MessageHandler } from './interfaces/delivery.interface';
 import { declareTopology } from './topology';
 
 /**
@@ -17,19 +18,9 @@ import { declareTopology } from './topology';
  *   attempt succeeds - so an outage never spins through the backlog or
  *   dead-letters it (research R-207).
  */
-export type Verdict = 'ack' | 'retry';
-
-export interface Delivery {
-  readonly body: Buffer;
-  readonly exchange: string;
-  readonly routingKey: string;
-}
-
-export type MessageHandler = (delivery: Delivery) => Promise<Verdict>;
-
 const MAX_PAUSE_MS = 30_000;
 
-export class Broker {
+export class BrokerService {
   private connection?: ChannelModel;
   private publishChannel?: ConfirmChannel;
   private consumeChannel?: Channel;

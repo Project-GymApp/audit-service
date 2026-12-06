@@ -1,4 +1,6 @@
-import { type Envelope, UUID } from './envelope';
+import { UUID } from './envelope';
+import type { Envelope } from './interfaces/envelope.interface';
+import type { Mapped } from './interfaces/new-record.interface';
 import { codeLabel, fieldLabel, isCoded } from './labels';
 
 /**
@@ -87,24 +89,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'billing.membership.ended': e('MEMBERSHIP', 'membershipId', 'Membresía finalizada ({reason})', client),
   'billing.charge.voided': e('CHARGE', 'chargeId', 'Cobro anulado ({reason})', client),
 };
-
-export interface NewRecord {
-  readonly tenantId: string;
-  readonly eventId: string;
-  readonly producer: string;
-  readonly action: string;
-  readonly actorType: 'STAFF' | 'SYSTEM';
-  readonly staffId: string | null;
-  readonly entityType: string;
-  readonly entityId: string | null;
-  readonly relatedType: string | null;
-  readonly relatedId: string | null;
-  readonly description: string;
-  readonly recognised: boolean;
-  readonly occurredAt: Date;
-}
-
-export type Mapped = { ok: true; row: NewRecord } | { ok: false; reason: 'entity-id' };
 
 /** A descriptor is text, bounded and on one line. */
 const MAX_DESCRIPTOR = 120;

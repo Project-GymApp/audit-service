@@ -1,4 +1,5 @@
 import type { Channel } from 'amqplib';
+import type { Binding } from './interfaces/binding.interface';
 
 /**
  * Research R-206; contracts/consumed-events.md, *Subscription*.
@@ -16,13 +17,6 @@ import type { Channel } from 'amqplib';
 export const ACTIVITY_QUEUE = 'audit.activity';
 export const DEAD_LETTER_EXCHANGE = 'audit.dlx';
 export const DEAD_LETTER_QUEUE = 'audit.activity.dlq';
-
-export interface Binding {
-  readonly exchange: string;
-  readonly key: string;
-  /** The event-type prefix every message on this exchange must carry. */
-  readonly producer: string;
-}
 
 export const BINDINGS: readonly Binding[] = [
   { exchange: 'virtue.organization', key: 'organization.#', producer: 'organization' },

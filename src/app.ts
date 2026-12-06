@@ -2,12 +2,14 @@ import { type DynamicModule, type INestApplication, type INestApplicationContext
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { ActivityModule } from './activity/activity.module';
-import { ErrorFilter } from './common/error.filter';
-import { validationPipe } from './common/validation';
+import { ApiErrorFilter } from './common/filters/api-error.filter';
+import type { Listeners } from './common/interfaces/listeners.interface';
+import { validationPipe } from './common/pipes/validation.pipe';
 import type { AppConfig } from './config/app-config';
-import { CoreModule, SharedModule } from './core.module';
+import { CoreModule } from './core.module';
 import { HealthModule } from './health/health.module';
 import { correlationMiddleware } from './observability/correlation';
+import { SharedModule } from './shared.module';
 
 /**
  * Two listeners (research R-201), each its own Nest application over the one
@@ -27,11 +29,6 @@ export function createCore(env: NodeJS.ProcessEnv = process.env): Promise<INestA
   return NestFactory.createApplicationContext(CoreModule.forRoot(env), { logger: false, abortOnError: false });
 }
 
-export interface Listeners {
-  readonly application: INestApplication;
-  readonly management: INestApplication;
-}
-
 @Module({})
 class ListenerModule {}
 
@@ -47,7 +44,7 @@ export async function serve(core: INestApplicationContext, ports?: { application
     const app = await NestFactory.create(root, { logger: false, abortOnError: false });
     app.use(correlationMiddleware);
     app.useGlobalPipes(validationPipe());
-    if (problemDetails) app.useGlobalFilters(new ErrorFilter());
+    if (problemDetails) app.useGlobalFilters(new ApiErrorFilter());
     await app.listen(port);
     return app;
   };

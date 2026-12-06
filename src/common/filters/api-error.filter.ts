@@ -1,7 +1,8 @@
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '@nestjs/common';
 import type { Response } from 'express';
-import { currentContext } from '../observability/correlation';
-import { Logger, errorCode } from '../observability/logging';
+import { currentContext } from '../../observability/correlation';
+import { Logger, errorCode } from '../../observability/logging';
+import { ApiError } from '../errors/api-error';
 
 /**
  * 001's error shape for every response that is not a success. Nothing from the
@@ -9,30 +10,6 @@ import { Logger, errorCode } from '../observability/logging';
  * reaches a response.
  */
 const TYPE_BASE = 'https://virtue.app/errors/';
-
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    readonly slug: string,
-    readonly title: string,
-    readonly detail?: string,
-    readonly fields: readonly string[] = [],
-  ) {
-    super(title);
-  }
-
-  static unauthorized(): ApiError {
-    return new ApiError(401, 'unauthorized', 'Authentication required');
-  }
-
-  static forbidden(): ApiError {
-    return new ApiError(403, 'forbidden', 'Permission required');
-  }
-
-  static badRequest(fields: readonly string[]): ApiError {
-    return new ApiError(400, 'bad-request', 'Malformed request', undefined, fields);
-  }
-}
 
 const GENERIC: Record<number, [string, string]> = {
   400: ['bad-request', 'Malformed request'],
@@ -43,7 +20,7 @@ const GENERIC: Record<number, [string, string]> = {
 };
 
 @Catch()
-export class ErrorFilter implements ExceptionFilter {
+export class ApiErrorFilter implements ExceptionFilter {
   private readonly log = new Logger('http');
 
   catch(exception: unknown, host: ArgumentsHost): void {

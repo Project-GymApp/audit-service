@@ -1,11 +1,10 @@
-import { type DynamicModule, type INestApplicationContext, Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { BrokerModule } from './broker/broker.module';
+import { type DynamicModule, Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { loadConfig } from './config/app-config';
 import { DatabaseModule } from './database/database.module';
-import { Partitions } from './database/partitions';
-import { Metrics } from './observability/metrics';
+import { MessagingModule } from './messaging/messaging.module';
 import { ObservabilityModule } from './observability/observability.module';
+import { PartitionsModule } from './partitions/partitions.module';
 import { RecordingModule } from './recording/recording.module';
 
 /**
@@ -26,25 +25,10 @@ export class CoreModule {
         ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, skipProcessEnv: true, load: [() => ({ ...loadConfig(env) })] }),
         ObservabilityModule,
         DatabaseModule,
-        BrokerModule,
+        PartitionsModule,
+        MessagingModule,
         RecordingModule,
       ],
-    };
-  }
-}
-
-/** What feature modules may inject from the core. */
-const SHARED = [ConfigService, Metrics, Partitions];
-
-/** The core's instances, handed to a listener's container as values. */
-@Module({})
-export class SharedModule {
-  static from(core: INestApplicationContext): DynamicModule {
-    return {
-      module: SharedModule,
-      global: true,
-      providers: SHARED.map((token) => ({ provide: token, useValue: core.get(token, { strict: false }) })),
-      exports: SHARED,
     };
   }
 }

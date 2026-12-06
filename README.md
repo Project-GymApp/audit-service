@@ -22,13 +22,13 @@ No operator port: nothing here is written by an operator.
 ```text
 src/
   main.ts, app.ts       core, then the two listeners (as 004's R-014)
-  core.module.ts        config, database + partitions, broker, recording, metrics - built once
+  core.module.ts        observability, database, partitions, messaging, recording - built once
   recording/            the consumer, envelope rules, the catalogue (event -> record), the one write
-  activity/             C17: service-token guard, query DTO, keyset query - 8085 only
-  broker/               the activity queue, its four bindings, the dead-letter path
-  database/             withTenant()/asSystem(), migrations runner, partition maintenance
+  activity/             C17: query DTO, cursor, keyset read - 8085 only
+  messaging/            the broker connection, the activity queue, its four bindings, the dead-letter path
+  partitions/           monthly partition maintenance
+  database/             withTenant()/asSystem(), TypeORM data source, migrations (database/migrations/sql/)
   health/  observability/  common/  config/
-migrations/             001 roles, 002 activity_logs (partitions, RLS, immutability triggers)
 openapi/audit.yaml      C17; tests/contract/openapi-conformance.spec.ts holds the code to it
 ```
 

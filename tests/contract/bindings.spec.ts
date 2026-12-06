@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { BINDINGS, DEAD_LETTER_QUEUE } from '../../src/broker/topology';
+import { BINDINGS, DEAD_LETTER_QUEUE } from '../../src/messaging/topology';
 import { TestBroker, envelope, publishEvent } from '../support/broker';
 import { records } from '../support/db';
 import { RunningService } from '../support/service';

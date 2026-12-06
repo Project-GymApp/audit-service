@@ -3,20 +3,7 @@
  * *Envelope rules*). A message breaking a rule is set aside with that rule's
  * code - never recorded, never guessed (FR-014).
  */
-export type SetAsideReason = 'not-json' | 'tenant' | 'event-id' | 'occurred-at' | 'actor' | 'event-type' | 'entity-id' | 'store';
-
-export interface Envelope {
-  readonly eventId: string;
-  readonly eventType: string;
-  readonly producer: string;
-  readonly tenantId: string;
-  readonly occurredAt: Date;
-  readonly actorType: 'STAFF' | 'SYSTEM';
-  readonly actorStaffId: string | null;
-  readonly payload: Readonly<Record<string, unknown>>;
-}
-
-export type Parsed = { ok: true; envelope: Envelope } | { ok: false; reason: SetAsideReason };
+import type { Parsed } from './interfaces/envelope.interface';
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENT_TYPE = /^[a-z]+(\.[A-Za-z]+){1,4}$/;

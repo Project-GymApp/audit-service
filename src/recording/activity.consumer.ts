@@ -1,12 +1,14 @@
 import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
-import { Broker, type Delivery, type Verdict } from '../broker/broker';
-import { ACTIVITY_QUEUE, DEAD_LETTER_EXCHANGE, producerOf } from '../broker/topology';
+import { BrokerService } from '../messaging/broker.service';
+import type { Delivery, Verdict } from '../messaging/interfaces/delivery.interface';
+import { ACTIVITY_QUEUE, DEAD_LETTER_EXCHANGE, producerOf } from '../messaging/topology';
 import { contextFrom, runWithContext, setContextTenant } from '../observability/correlation';
 import { Logger, errorCode } from '../observability/logging';
 import { Metrics } from '../observability/metrics';
-import { record } from './activity.repository';
 import { toRecord } from './catalogue';
-import { type SetAsideReason, parseEnvelope } from './envelope';
+import { parseEnvelope } from './envelope';
+import type { SetAsideReason } from './interfaces/envelope.interface';
+import { RecordingService } from './recording.service';
 
 /**
  * Turns each delivered event into a record (research R-207). Three outcomes:
@@ -23,8 +25,9 @@ export class ActivityConsumer implements OnApplicationBootstrap {
   private readonly log = new Logger('recording');
 
   constructor(
-    private readonly broker: Broker,
+    private readonly broker: BrokerService,
     private readonly metrics: Metrics,
+    private readonly recording: RecordingService,
   ) {}
 
   onApplicationBootstrap(): Promise<void> {
@@ -45,7 +48,7 @@ export class ActivityConsumer implements OnApplicationBootstrap {
     if (!mapped.ok) return this.setAside(delivery, mapped.reason, env.eventId);
 
     try {
-      const outcome = await record(mapped.row);
+      const outcome = await this.recording.record(mapped.row);
       if (outcome === 'duplicate') {
         this.metrics.duplicate(env.producer);
       } else {

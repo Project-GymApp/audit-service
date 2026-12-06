@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from '../config/app-config';
 import { Logger, errorCode } from '../observability/logging';
-import { asSystem } from './db';
+import { asSystem } from '../database/db';
 
 /** How many months beyond the current one always exist (research R-205). */
 export const MONTHS_AHEAD = 2;
@@ -17,13 +17,13 @@ export const MONTHS_AHEAD = 2;
  * missing next month, so an operator sees it long before it matters.
  */
 @Injectable()
-export class Partitions {
+export class PartitionMaintenance {
   private timer?: NodeJS.Timeout;
   private readonly log = new Logger('partitions');
 
   constructor(private readonly config: ConfigService<AppConfig, true>) {}
 
-  /** Called by DatabaseModule's lifecycle, so a listener sharing this instance never re-runs it. */
+  /** Called by PartitionsModule's lifecycle, so a listener sharing this instance never re-runs it. */
   async start(): Promise<void> {
     await this.ensure().catch(() => undefined);
     this.timer = setInterval(() => void this.ensure().catch(() => undefined),
