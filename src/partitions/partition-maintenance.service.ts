@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from '../config/app-config';
 import { Logger, errorCode } from '../observability/logging';
-import { asSystem } from '../database/db';
+import { TenantTransaction } from '../database/tenant-transaction.service';
 
 /** How many months beyond the current one always exist (research R-205). */
 export const MONTHS_AHEAD = 2;
@@ -21,7 +21,10 @@ export class PartitionMaintenance {
   private timer?: NodeJS.Timeout;
   private readonly log = new Logger('partitions');
 
-  constructor(private readonly config: ConfigService<AppConfig, true>) {}
+  constructor(
+    private readonly config: ConfigService<AppConfig, true>,
+    private readonly transaction: TenantTransaction,
+  ) {}
 
   /** Called by PartitionsModule's lifecycle, so a listener sharing this instance never re-runs it. */
   async start(): Promise<void> {
@@ -37,9 +40,9 @@ export class PartitionMaintenance {
 
   async ensure(now: Date = new Date()): Promise<void> {
     try {
-      await asSystem(async (tx) => {
+      await this.transaction.system(async (em) => {
         for (let ahead = 0; ahead <= MONTHS_AHEAD; ahead++) {
-          await tx.query('SELECT ensure_activity_partition($1::date)', [monthStart(now, ahead)]);
+          await em.query('SELECT ensure_activity_partition($1::date)', [monthStart(now, ahead)]);
         }
       });
     } catch (err) {
@@ -51,7 +54,7 @@ export class PartitionMaintenance {
   /** True when next month's partition exists: what readiness asks. */
   async nextMonthExists(now: Date = new Date()): Promise<boolean> {
     const name = `activity_logs_${monthStart(now, 1).slice(0, 7).replace('-', '_')}`;
-    const { rows } = await asSystem((tx) => tx.query<{ ok: boolean }>('SELECT to_regclass($1) IS NOT NULL AS ok', [name]));
+    const rows: { ok: boolean }[] = await this.transaction.system((em) => em.query('SELECT to_regclass($1) IS NOT NULL AS ok', [name]));
     return rows[0].ok;
   }
 }

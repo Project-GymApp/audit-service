@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { withTenant } from '../database/db';
+import { TenantTransaction } from '../database/tenant-transaction.service';
 import type { ActivityFilter } from './interfaces/activity-filter.interface';
 import type { ActivityItem } from './interfaces/activity-item.interface';
 import type { Cursor } from './interfaces/cursor.interface';
@@ -19,6 +19,8 @@ interface Row {
 
 @Injectable()
 export class ActivityService {
+  constructor(private readonly transaction: TenantTransaction) {}
+
   /**
    * Newest first, keyset-paged on (occurred_at, id): a record inserted while a
    * reader pages never shifts a page. One more row than asked is read to know
@@ -26,8 +28,8 @@ export class ActivityService {
    * entity, so a client's history includes their payments.
    */
   async find(tenantId: string, f: ActivityFilter): Promise<{ items: ActivityItem[]; next?: Cursor }> {
-    const { rows } = await withTenant(tenantId, (tx) =>
-      tx.query<Row>(
+    const rows: Row[] = await this.transaction.run(tenantId, (em) =>
+      em.query(
         `SELECT id, action, actor_type, staff_id, entity_type, entity_id, related_type, related_id, description, occurred_at
            FROM activity_logs
           WHERE tenant_id = $1
