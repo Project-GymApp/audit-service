@@ -46,6 +46,8 @@ export function cases(): Case[] {
     c('auth.credential.created', { staffId }, ['STAFF', staffId], 'Acceso creado para un empleado'),
     c('auth.credential.destroyed', { staffId }, ['STAFF', staffId], 'Acceso eliminado para un empleado'),
     c('auth.secret.changed', { staffId, occasion: 'ACTIVATION' }, ['STAFF', staffId], 'Contraseña establecida (activación)'),
+    c('auth.clientAccess.given', { clientId }, ['CLIENT', clientId], 'Acceso al portal dado a un cliente'),
+    c('auth.clientAccess.withdrawn', { clientId, reason: 'ACCESS_WITHDRAWN' }, ['CLIENT', clientId], 'Acceso al portal retirado a un cliente'),
 
     c('notification.message.delivered', { messageType: 'PASSWORD_RECOVERY' }, ['MESSAGE', null], 'Mensaje entregado: recuperación de contraseña'),
     c('notification.message.abandoned', { messageType: 'ACTIVATION', reason: 'PROVIDER_REJECTED_ADDRESS' }, ['MESSAGE', null], 'Mensaje no entregado: activación de cuenta (dirección rechazada)'),

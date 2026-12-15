@@ -63,6 +63,9 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'auth.credential.created': e('STAFF', 'staffId', 'Acceso creado para un empleado'),
   'auth.credential.destroyed': e('STAFF', 'staffId', 'Acceso eliminado para un empleado'),
   'auth.secret.changed': e('STAFF', 'staffId', 'Contraseña establecida ({occasion})'),
+  // Client portal (013): given on enrollment (SYSTEM) or by staff; withdrawn by staff or on deactivation.
+  'auth.clientAccess.given': e('CLIENT', 'clientId', 'Acceso al portal dado a un cliente'),
+  'auth.clientAccess.withdrawn': e('CLIENT', 'clientId', 'Acceso al portal retirado a un cliente'),
 
   // Notification (005)
   'notification.message.delivered': e('MESSAGE', undefined, 'Mensaje entregado: {messageType}'),
