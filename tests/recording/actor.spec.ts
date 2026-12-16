@@ -28,6 +28,13 @@ describe('actor', () => {
     expect(row).toMatchObject({ actor_type: 'SYSTEM', staff_id: null });
   });
 
+  it('records the client, and no staff member, for a change the client made to their own record (013)', async () => {
+    const event = envelope('people.client.updated', { clientId: randomUUID(), changedFields: ['person'] }, { client: true });
+    await publishEvent(broker, event);
+    const row = await recorded(event.tenantId);
+    expect(row).toMatchObject({ actor_type: 'CLIENT', staff_id: null, entity_type: 'CLIENT', entity_id: event.payload.clientId });
+  });
+
   it('records the staff member for a staff action', async () => {
     const staffId = randomUUID();
     const event = envelope('organization.branch.created', { branchId: randomUUID(), name: 'Sur' }, { staffId });

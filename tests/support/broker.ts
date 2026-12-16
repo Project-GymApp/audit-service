@@ -60,6 +60,8 @@ export interface EnvelopeOptions {
   eventId?: string;
   occurredAt?: string;
   staffId?: string | null;
+  /** A client acting on their own record (013): no staff member. */
+  client?: boolean;
 }
 
 /** The platform's event envelope for `eventType`; a staff actor unless `staffId` is null. */
@@ -71,8 +73,8 @@ export function envelope(eventType: string, payload: Record<string, unknown>, op
     eventVersion: 1,
     tenantId: options.tenantId ?? randomUUID(),
     occurredAt: options.occurredAt ?? new Date().toISOString(),
-    actorType: staffId ? 'STAFF' : 'SYSTEM',
-    actorStaffId: staffId,
+    actorType: options.client ? 'CLIENT' : staffId ? 'STAFF' : 'SYSTEM',
+    actorStaffId: options.client ? null : staffId,
     traceparent: null,
     payload,
   };

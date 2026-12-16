@@ -65,8 +65,8 @@ components:
       properties:
         id: { type: string, format: uuid }
         action: { type: string, description: The event type }
-        actorType: { type: string, enum: [STAFF, SYSTEM] }
-        staffId: { type: [string, 'null'], format: uuid, description: Null when actorType is SYSTEM }
+        actorType: { type: string, enum: [STAFF, SYSTEM, CLIENT], description: CLIENT is the client the record is about, acting on their own record (013) }
+        staffId: { type: [string, 'null'], format: uuid, description: Null unless actorType is STAFF }
         entityType: { type: string }
         entityId: { type: [string, 'null'], format: uuid }
         relatedType: { type: [string, 'null'] }

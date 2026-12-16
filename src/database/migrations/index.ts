@@ -36,5 +36,6 @@ export function migrations(appPassword: string): MigrationClass[] {
       qr.query("SELECT set_config('virtue.app_password', $1, true)", [appPassword]),
     ),
     sqlMigration('ActivityLogs0000000000002', '002_activity_logs.sql'),
+    sqlMigration('ClientActor0000000000003', '003_client_actor.sql'),
   ];
 }

@@ -6,7 +6,7 @@ export interface Envelope {
   readonly producer: string;
   readonly tenantId: string;
   readonly occurredAt: Date;
-  readonly actorType: 'STAFF' | 'SYSTEM';
+  readonly actorType: 'STAFF' | 'SYSTEM' | 'CLIENT';
   readonly actorStaffId: string | null;
   readonly payload: Readonly<Record<string, unknown>>;
 }

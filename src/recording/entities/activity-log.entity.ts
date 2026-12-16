@@ -12,7 +12,7 @@ export class ActivityLog {
   @Column('uuid') eventId!: string;
   @Column('varchar', { length: 40 }) producer!: string;
   @Column('varchar', { length: 100 }) action!: string;
-  @Column('varchar', { length: 6 }) actorType!: 'STAFF' | 'SYSTEM';
+  @Column('varchar', { length: 6 }) actorType!: 'STAFF' | 'SYSTEM' | 'CLIENT';
   @Column('uuid', { nullable: true }) staffId!: string | null;
   @Column('varchar', { length: 30 }) entityType!: string;
   @Column('uuid', { nullable: true }) entityId!: string | null;
