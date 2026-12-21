@@ -91,6 +91,20 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'billing.payment.registered': e('PAYMENT', 'paymentId', 'Pago registrado ({paymentMethodName})', client),
   'billing.membership.ended': e('MEMBERSHIP', 'membershipId', 'Membresía finalizada ({reason})', client),
   'billing.charge.voided': e('CHARGE', 'chargeId', 'Cobro anulado ({reason})', client),
+
+  // Scheduling (014). A client's own booking and cancellation carry the client as actor.
+  'scheduling.activity.created': e('ACTIVITY', 'activityId', 'Actividad creada: {name}'),
+  'scheduling.activity.updated': e('ACTIVITY', 'activityId', 'Actividad modificada ({changedFields})'),
+  'scheduling.activity.archived': e('ACTIVITY', 'activityId', 'Actividad archivada'),
+  'scheduling.activity.reactivated': e('ACTIVITY', 'activityId', 'Actividad reactivada'),
+  'scheduling.series.created': e('SERIES', 'seriesId', 'Serie de clases creada desde el {firstDate}'),
+  'scheduling.series.changed': e('SERIES', 'seriesId', 'Serie de clases modificada desde el {fromDate} ({changedFields})'),
+  'scheduling.series.ended': e('SERIES', 'seriesId', 'Serie de clases terminada el {lastDate}'),
+  'scheduling.session.scheduled': e('SESSION', 'sessionId', 'Clase programada: {localDate} {startTime}'),
+  'scheduling.session.changed': e('SESSION', 'sessionId', 'Clase modificada ({changedFields})'),
+  'scheduling.session.cancelled': e('SESSION', 'sessionId', 'Clase cancelada: {localDate} {startTime}'),
+  'scheduling.booking.made': e('BOOKING', 'bookingId', 'Reserva hecha', client),
+  'scheduling.booking.cancelled': e('BOOKING', 'bookingId', 'Reserva cancelada ({endedAs})', client),
 };
 
 /** A descriptor is text, bounded and on one line. */

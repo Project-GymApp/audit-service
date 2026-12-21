@@ -40,6 +40,16 @@ const FIELDS: Record<string, string> = {
   duration: 'duración',
   branches: 'sedes',
   durationDays: 'duración',
+  includedActivities: 'actividades incluidas',
+  // Scheduling (014).
+  kind: 'tipo',
+  rule: 'repetición',
+  localDate: 'fecha',
+  firstDate: 'fecha inicial',
+  lastDate: 'fecha final',
+  startTime: 'hora de inicio',
+  endTime: 'hora de fin',
+  leaderStaffId: 'instructor',
 };
 
 const CODES: Record<string, Record<string, string>> = {
@@ -55,7 +65,9 @@ const CODES: Record<string, Record<string, string>> = {
     ACTIVATION: 'activación de cuenta',
     PASSWORD_RECOVERY: 'recuperación de contraseña',
     PASSWORD_CHANGED: 'aviso de cambio de contraseña',
+    SESSION_CANCELLED: 'aviso de clase cancelada',
   },
+  endedAs: { CLIENT: 'por el cliente', GYM: 'por el gimnasio' },
   reason: {
     SIGNED_OUT: 'cierre de sesión',
     SECRET_SET: 'contraseña establecida',

@@ -20,6 +20,7 @@ export function cases(): Case[] {
     ({ type, payload, entity, related, description });
   const tenantId = id(), branchId = id(), clientId = id(), staffId = id(), roleId = id(), planId = id(), promotionId = id();
   const enrollmentId = id(), membershipId = id(), chargeId = id(), paymentId = id();
+  const activityId = id(), seriesId = id(), sessionId = id(), bookingId = id();
   return [
     c('organization.tenant.provisioned', { tenantId, name: 'Gimnasio Norte' }, ['TENANT', tenantId], 'Gimnasio creado: Gimnasio Norte'),
     c('organization.tenant.updated', { tenantId, changedFields: ['name', 'phone'] }, ['TENANT', tenantId], 'Datos del gimnasio modificados (nombre, teléfono)'),
@@ -71,6 +72,19 @@ export function cases(): Case[] {
     c('billing.payment.registered', { paymentId, clientId, amount: 90000, paymentMethodName: 'Efectivo', receiptNumber: 7 }, ['PAYMENT', paymentId], 'Pago registrado (Efectivo)', ['CLIENT', clientId]),
     c('billing.membership.ended', { membershipId, clientId, reason: 'Se muda' }, ['MEMBERSHIP', membershipId], 'Membresía finalizada (Se muda)', ['CLIENT', clientId]),
     c('billing.charge.voided', { chargeId, clientId, reason: 'No volvió' }, ['CHARGE', chargeId], 'Cobro anulado (No volvió)', ['CLIENT', clientId]),
+
+    c('scheduling.activity.created', { activityId, name: 'Yoga', kind: 'INCLUDED' }, ['ACTIVITY', activityId], 'Actividad creada: Yoga'),
+    c('scheduling.activity.updated', { activityId, changedFields: ['name', 'kind'] }, ['ACTIVITY', activityId], 'Actividad modificada (nombre, tipo)'),
+    c('scheduling.activity.archived', { activityId }, ['ACTIVITY', activityId], 'Actividad archivada'),
+    c('scheduling.activity.reactivated', { activityId }, ['ACTIVITY', activityId], 'Actividad reactivada'),
+    c('scheduling.series.created', { seriesId, activityId, branchId, firstDate: '2027-01-04', lastDate: null }, ['SERIES', seriesId], 'Serie de clases creada desde el 2027-01-04'),
+    c('scheduling.series.changed', { seriesId, previousSeriesId: id(), fromDate: '2027-02-01', changedFields: ['startTime', 'leaderStaffId'] }, ['SERIES', seriesId], 'Serie de clases modificada desde el 2027-02-01 (hora de inicio, instructor)'),
+    c('scheduling.series.ended', { seriesId, lastDate: '2027-03-01' }, ['SERIES', seriesId], 'Serie de clases terminada el 2027-03-01'),
+    c('scheduling.session.scheduled', { sessionId, activityId, branchId, localDate: '2027-01-08', startTime: '18:00' }, ['SESSION', sessionId], 'Clase programada: 2027-01-08 18:00'),
+    c('scheduling.session.changed', { sessionId, seriesId, changedFields: ['localDate', 'capacity'] }, ['SESSION', sessionId], 'Clase modificada (fecha, capacidad)'),
+    c('scheduling.session.cancelled', { sessionId, seriesId, activityId, branchId, localDate: '2027-01-08', startTime: '18:00', cancelledBookings: 2 }, ['SESSION', sessionId], 'Clase cancelada: 2027-01-08 18:00'),
+    c('scheduling.booking.made', { bookingId, sessionId, clientId }, ['BOOKING', bookingId], 'Reserva hecha', ['CLIENT', clientId]),
+    c('scheduling.booking.cancelled', { bookingId, sessionId, clientId, endedAs: 'GYM' }, ['BOOKING', bookingId], 'Reserva cancelada (por el gimnasio)', ['CLIENT', clientId]),
   ];
 }
 

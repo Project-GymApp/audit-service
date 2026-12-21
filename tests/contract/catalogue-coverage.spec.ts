@@ -4,7 +4,7 @@ import { CATALOGUE } from '../../src/recording/catalogue';
 
 /**
  * The catalogue covers every event type the platform routes to Audit,
- * and every event type the four running producers actually publish. Read from
+ * and every event type the running producers actually publish. Read from
  * the specification and the producers' own repositories, the way Auth checks
  * its contracts against its neighbours. A missing repository fails; it never
  * skips - a coverage test that can silently cover nothing is worse than none.
@@ -17,6 +17,7 @@ const REPOS: Record<string, string> = {
   auth: process.env.AUTH_REPO ?? join(ROOT, 'auth-service'),
   notification: process.env.NOTIFICATION_REPO ?? join(ROOT, 'notification-service'),
   catalog: process.env.CATALOG_REPO ?? join(ROOT, 'catalog-service'),
+  scheduling: process.env.SCHEDULING_REPO ?? join(ROOT, 'scheduling-service'),
   subscription: process.env.SUBSCRIPTION_REPO ?? join(ROOT, 'platform-subscription-service'),
 };
 

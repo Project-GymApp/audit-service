@@ -35,6 +35,14 @@ describe('actor', () => {
     expect(row).toMatchObject({ actor_type: 'CLIENT', staff_id: null, entity_type: 'CLIENT', entity_id: event.payload.clientId });
   });
 
+  it('records the client for a place they booked (014)', async () => {
+    const clientId = randomUUID();
+    const event = envelope('scheduling.booking.made', { bookingId: randomUUID(), sessionId: randomUUID(), clientId }, { client: true });
+    await publishEvent(broker, event);
+    const row = await recorded(event.tenantId);
+    expect(row).toMatchObject({ actor_type: 'CLIENT', staff_id: null, entity_type: 'BOOKING', related_type: 'CLIENT', related_id: clientId });
+  });
+
   it('records the staff member for a staff action', async () => {
     const staffId = randomUUID();
     const event = envelope('organization.branch.created', { branchId: randomUUID(), name: 'Sur' }, { staffId });
