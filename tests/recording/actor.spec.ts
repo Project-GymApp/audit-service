@@ -43,6 +43,13 @@ describe('actor', () => {
     expect(row).toMatchObject({ actor_type: 'CLIENT', staff_id: null, entity_type: 'BOOKING', related_type: 'CLIENT', related_id: clientId });
   });
 
+  it('records Virtue, and no staff member, for a gym Virtue suspended (015)', async () => {
+    const event = envelope('organization.tenant.suspended', {}, { staffId: null });
+    await publishEvent(broker, { ...event, actorType: 'VIRTUE', payload: { tenantId: event.tenantId } });
+    const row = await recorded(event.tenantId);
+    expect(row).toMatchObject({ actor_type: 'VIRTUE', staff_id: null, description: 'Gimnasio suspendido' });
+  });
+
   it('records the staff member for a staff action', async () => {
     const staffId = randomUUID();
     const event = envelope('organization.branch.created', { branchId: randomUUID(), name: 'Sur' }, { staffId });

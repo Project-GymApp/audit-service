@@ -3,7 +3,7 @@ export interface NewRecord {
   readonly eventId: string;
   readonly producer: string;
   readonly action: string;
-  readonly actorType: 'STAFF' | 'SYSTEM' | 'CLIENT';
+  readonly actorType: 'STAFF' | 'SYSTEM' | 'CLIENT' | 'VIRTUE';
   readonly staffId: string | null;
   readonly entityType: string;
   readonly entityId: string | null;

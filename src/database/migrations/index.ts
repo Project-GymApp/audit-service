@@ -37,5 +37,6 @@ export function migrations(appPassword: string): MigrationClass[] {
     ),
     sqlMigration('ActivityLogs0000000000002', '002_activity_logs.sql'),
     sqlMigration('ClientActor0000000000003', '003_client_actor.sql'),
+    sqlMigration('VirtueActor0000000000004', '004_virtue_actor.sql'),
   ];
 }

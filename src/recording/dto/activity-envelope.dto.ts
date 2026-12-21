@@ -13,7 +13,7 @@ export class ActivityEnvelopeDto {
   @IsUUID('loose') tenantId!: string;
   @IsUUID('loose') eventId!: string;
   @Matches(ISO_8601) @IsNotFarFuture(MAX_FUTURE_MS) occurredAt!: string;
-  @IsIn(['STAFF', 'SYSTEM', 'CLIENT']) actorType!: 'STAFF' | 'SYSTEM' | 'CLIENT';
+  @IsIn(['STAFF', 'SYSTEM', 'CLIENT', 'VIRTUE']) actorType!: 'STAFF' | 'SYSTEM' | 'CLIENT' | 'VIRTUE';
   @IsActorStaffId('actorType') actorStaffId?: string | null;
   @Matches(EVENT_TYPE) @IsEventTypeOf('producer') eventType!: string;
   /** Not the body's own: the producer whose exchange delivered the message, set by the reader. */

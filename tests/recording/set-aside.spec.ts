@@ -27,6 +27,7 @@ const CASES: Array<[string, string, string, unknown]> = [
   ['actor', 'virtue.people', 'people.client.registered', { ...valid(), actorType: 'STAFF', actorStaffId: null }],
   ['actor', 'virtue.people', 'people.client.registered', { ...valid(), actorType: 'STAFF', actorStaffId: '' }],
   ['actor', 'virtue.people', 'people.client.registered', { ...valid(), actorType: 'SYSTEM', actorStaffId: randomUUID() }],
+  ['actor', 'virtue.organization', 'organization.tenant.suspended', { ...valid(), actorType: 'VIRTUE', actorStaffId: randomUUID() }],
   ['actor', 'virtue.people', 'people.client.registered', { ...valid(), actorType: 'ADMIN' }],
   ['event-type', 'virtue.people', 'people.client.registered', { ...valid(), eventType: 'organization.branch.created' }],
   ['event-type', 'virtue.people', 'people.client.registered', without('eventType')],
