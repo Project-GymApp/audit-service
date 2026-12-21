@@ -33,6 +33,7 @@ describe('C17 accepts only a service token for audit with its scope', () => {
   it('an expired token is 401', async () => expect(await status(await issuer.service({ expiresIn: -120 }))).toBe(401));
   it('a session-typed token is 401', async () => expect(await status(await issuer.service({ typ: 'JWT' }))).toBe(401));
   it('a token not marked as a service token is 401', async () => expect(await status(await issuer.service({ tokenUse: 'session' }))).toBe(401));
+  it('an operator of Virtue is 401 (015 FR-023)', async () => expect(await status(await issuer.operatorToken())).toBe(401));
   it('a token without the scope is 403', async () => expect(await status(await issuer.service({ scope: 'people:staff-active' }))).toBe(403));
   it('the right token answers', async () => expect(await status(await issuer.service())).toBe(200));
 });
