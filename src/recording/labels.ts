@@ -42,6 +42,7 @@ const FIELDS: Record<string, string> = {
   startTime: 'hora de inicio',
   endTime: 'hora de fin',
   leaderStaffId: 'instructor',
+  shownOnPage: 'visible en la página',
 };
 
 const CODES: Record<string, Record<string, string>> = {
@@ -58,7 +59,11 @@ const CODES: Record<string, Record<string, string>> = {
     PASSWORD_RECOVERY: 'recuperación de contraseña',
     PASSWORD_CHANGED: 'aviso de cambio de contraseña',
     SESSION_CANCELLED: 'aviso de clase cancelada',
+    REGISTRATION_CONFIRMATION: 'confirmación de registro',
+    REGISTRATION_ALREADY_CLIENT: 'aviso de registro a quien ya es cliente',
+    REGISTRATION_CONTACT_GYM: 'aviso de registro para contactar al gimnasio',
   },
+  published: { true: 'publicada', false: 'oculta' },
   endedAs: { CLIENT: 'por el cliente', GYM: 'por el gimnasio' },
   reason: {
     SIGNED_OUT: 'cierre de sesión',
@@ -68,6 +73,12 @@ const CODES: Record<string, Record<string, string>> = {
     PROVIDER_REJECTED_ADDRESS: 'dirección rechazada',
     PROVIDER_UNAVAILABLE: 'proveedor no disponible',
     CAPABILITY_EXPIRED: 'enlace vencido',
+    'amount-mismatch': 'el valor no coincide',
+    'already-sold': 'ya se había vendido',
+    'sold-at-desk': 'se inscribió en recepción',
+    'renewal-pending': 'tiene una renovación por pagar',
+    'client-inactive': 'cliente desactivado',
+    'order-closed': 'inscripción cancelada',
   },
 };
 

@@ -28,11 +28,13 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'organization.branch.updated': e('BRANCH', 'branchId', 'Sede modificada ({changedFields})'),
   'organization.branch.deactivated': e('BRANCH', 'branchId', 'Sede cerrada'),
   'organization.configuration.changed': e('CONFIGURATION', undefined, 'Configuración modificada ({changedFields})'),
+  'organization.page.changed': e('TENANT', 'tenantId', 'Página del gimnasio {published}'),
 
   'people.client.registered': e('CLIENT', 'clientId', 'Cliente registrado: {displayName}'),
   'people.client.updated': e('CLIENT', 'clientId', 'Cliente modificado ({changedFields})'),
   'people.client.deactivated': e('CLIENT', 'clientId', 'Cliente desactivado'),
   'people.client.branchChanged': e('CLIENT', 'clientId', 'Sede principal del cliente cambiada'),
+  'people.client.documentChecked': e('CLIENT', 'clientId', 'Documento del cliente revisado'),
   'people.staff.registered': e('STAFF', 'staffId', 'Empleado registrado: {displayName}'),
   'people.staff.updated': e('STAFF', 'staffId', 'Empleado modificado ({changedFields})'),
   'people.staff.deactivated': e('STAFF', 'staffId', 'Empleado desactivado'),
@@ -69,6 +71,8 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'billing.payment.registered': e('PAYMENT', 'paymentId', 'Pago registrado ({paymentMethodName})', client),
   'billing.membership.ended': e('MEMBERSHIP', 'membershipId', 'Membresía finalizada ({reason})', client),
   'billing.charge.voided': e('CHARGE', 'chargeId', 'Cobro anulado ({reason})', client),
+  'billing.onlinePayment.unsold': e('ONLINE_PAYMENT', 'onlinePaymentId', 'Pago en línea sin inscripción ({reason})', client),
+  'billing.onlinePayment.resolved': e('ONLINE_PAYMENT', 'onlinePaymentId', 'Pago en línea sin inscripción resuelto', client),
 
   'scheduling.activity.created': e('ACTIVITY', 'activityId', 'Actividad creada: {name}'),
   'scheduling.activity.updated': e('ACTIVITY', 'activityId', 'Actividad modificada ({changedFields})'),
@@ -155,8 +159,9 @@ function describe(field: string, value: unknown): string | undefined {
     const names = value.filter((v): v is string => typeof v === 'string').map((v) => clean(fieldLabel(v)));
     return names.length ? names.join(', ') : undefined;
   }
-  if (typeof value !== 'string' || !value.trim()) return undefined;
-  return clean(isCoded(field) ? codeLabel(field, value) : value);
+  const text = typeof value === 'boolean' ? String(value) : value;
+  if (typeof text !== 'string' || !text.trim()) return undefined;
+  return clean(isCoded(field) ? codeLabel(field, text) : text);
 }
 
 function clean(text: string): string {

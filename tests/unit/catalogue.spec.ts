@@ -26,6 +26,16 @@ describe('catalogue (FR-005, FR-008-FR-011)', () => {
     expect(mapped.ok && [mapped.row.actorType, mapped.row.staffId]).toEqual(['SYSTEM', null]);
   });
 
+  it.each([
+    ['people.client.registered', { clientId: randomUUID(), displayName: 'Laura Gómez', registeredBy: 'SELF' }, 'Cliente registrado: Laura Gómez'],
+    ['billing.enrollment.completed', { enrollmentId: randomUUID(), clientId: randomUUID() }, 'Inscripción completada'],
+    ['billing.payment.registered', { paymentId: randomUUID(), clientId: randomUUID(), paymentMethodName: 'Pago en línea' }, 'Pago registrado (Pago en línea)'],
+  ])('records %s done by the client from the web (017)', (type, payload, description) => {
+    const parsed = parseEnvelope(Buffer.from(JSON.stringify(envelope(type, payload, { client: true }))), type.split('.')[0]);
+    const mapped = parsed.ok ? toRecord(parsed.envelope) : undefined;
+    expect(mapped).toMatchObject({ ok: true, row: { actorType: 'CLIENT', staffId: null, description, recognised: true } });
+  });
+
   it('says less, rather than refusing, when a descriptor is missing', () => {
     const mapped = map('people.client.registered', { clientId: randomUUID() });
     expect(mapped.ok && mapped.row.description).toBe('Cliente registrado');
@@ -41,8 +51,8 @@ describe('catalogue (FR-005, FR-008-FR-011)', () => {
   });
 
   it("labels Catalog's change names", () => {
-    const mapped = map('catalog.plan.updated', { planId: randomUUID(), changedFields: ['description', 'duration', 'basePrice', 'branches'] });
-    expect(mapped.ok && mapped.row.description).toBe('Plan modificado (descripción, duración, precio base, sedes)');
+    const mapped = map('catalog.plan.updated', { planId: randomUUID(), changedFields: ['description', 'duration', 'basePrice', 'branches', 'shownOnPage'] });
+    expect(mapped.ok && mapped.row.description).toBe('Plan modificado (descripción, duración, precio base, sedes, visible en la página)');
   });
 
   it('shows an unknown changed field and an unknown code as they are', () => {

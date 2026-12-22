@@ -14,7 +14,7 @@ export function cases(): Case[] {
   const c = (type: string, payload: Record<string, unknown>, entity: [string, string | null], description: string, related?: [string, string]): Case =>
     ({ type, payload, entity, related, description });
   const tenantId = id(), branchId = id(), clientId = id(), staffId = id(), roleId = id(), planId = id(), promotionId = id();
-  const enrollmentId = id(), membershipId = id(), chargeId = id(), paymentId = id();
+  const enrollmentId = id(), membershipId = id(), chargeId = id(), paymentId = id(), onlinePaymentId = id();
   const activityId = id(), seriesId = id(), sessionId = id(), bookingId = id();
   return [
     c('organization.tenant.provisioned', { tenantId, name: 'Gimnasio Norte' }, ['TENANT', tenantId], 'Gimnasio creado: Gimnasio Norte'),
@@ -25,9 +25,12 @@ export function cases(): Case[] {
     c('organization.branch.updated', { branchId, changedFields: ['city', 'manager'] }, ['BRANCH', branchId], 'Sede modificada (ciudad, responsable)'),
     c('organization.branch.deactivated', { branchId }, ['BRANCH', branchId], 'Sede cerrada'),
     c('organization.configuration.changed', { changedFields: ['enrollmentFee'] }, ['CONFIGURATION', null], 'Configuración modificada (cuota de inscripción)'),
+    c('organization.page.changed', { tenantId, published: true }, ['TENANT', tenantId], 'Página del gimnasio publicada'),
+    c('organization.page.changed', { tenantId, published: false }, ['TENANT', tenantId], 'Página del gimnasio oculta'),
 
     c('people.client.registered', { clientId, userId: id(), displayName: 'Bruno Díaz', mainBranchId: branchId }, ['CLIENT', clientId], 'Cliente registrado: Bruno Díaz'),
     c('people.client.updated', { clientId, changedFields: ['phone', 'email'] }, ['CLIENT', clientId], 'Cliente modificado (teléfono, correo)'),
+    c('people.client.documentChecked', { clientId }, ['CLIENT', clientId], 'Documento del cliente revisado'),
     c('people.client.deactivated', { clientId }, ['CLIENT', clientId], 'Cliente desactivado'),
     c('people.client.branchChanged', { clientId, fromBranchId: id(), toBranchId: branchId }, ['CLIENT', clientId], 'Sede principal del cliente cambiada'),
     c('people.staff.registered', { staffId, userId: id(), displayName: 'Ana Ruiz' }, ['STAFF', staffId], 'Empleado registrado: Ana Ruiz'),
@@ -46,6 +49,7 @@ export function cases(): Case[] {
     c('auth.clientAccess.withdrawn', { clientId, reason: 'ACCESS_WITHDRAWN' }, ['CLIENT', clientId], 'Acceso al portal retirado a un cliente'),
 
     c('notification.message.delivered', { messageType: 'PASSWORD_RECOVERY' }, ['MESSAGE', null], 'Mensaje entregado: recuperación de contraseña'),
+    c('notification.message.delivered', { messageType: 'REGISTRATION_CONFIRMATION' }, ['MESSAGE', null], 'Mensaje entregado: confirmación de registro'),
     c('notification.message.abandoned', { messageType: 'ACTIVATION', reason: 'PROVIDER_REJECTED_ADDRESS' }, ['MESSAGE', null], 'Mensaje no entregado: activación de cuenta (dirección rechazada)'),
 
     c('subscription.activated', { tenantId, planName: 'Básico' }, ['SUBSCRIPTION', null], 'Suscripción activada: Básico'),
@@ -67,6 +71,8 @@ export function cases(): Case[] {
     c('billing.payment.registered', { paymentId, clientId, amount: 90000, paymentMethodName: 'Efectivo', receiptNumber: 7 }, ['PAYMENT', paymentId], 'Pago registrado (Efectivo)', ['CLIENT', clientId]),
     c('billing.membership.ended', { membershipId, clientId, reason: 'Se muda' }, ['MEMBERSHIP', membershipId], 'Membresía finalizada (Se muda)', ['CLIENT', clientId]),
     c('billing.charge.voided', { chargeId, clientId, reason: 'No volvió' }, ['CHARGE', chargeId], 'Cobro anulado (No volvió)', ['CLIENT', clientId]),
+    c('billing.onlinePayment.unsold', { onlinePaymentId, clientId, amount: 130000, reason: 'sold-at-desk' }, ['ONLINE_PAYMENT', onlinePaymentId], 'Pago en línea sin inscripción (se inscribió en recepción)', ['CLIENT', clientId]),
+    c('billing.onlinePayment.resolved', { onlinePaymentId, clientId }, ['ONLINE_PAYMENT', onlinePaymentId], 'Pago en línea sin inscripción resuelto', ['CLIENT', clientId]),
 
     c('scheduling.activity.created', { activityId, name: 'Yoga', kind: 'INCLUDED' }, ['ACTIVITY', activityId], 'Actividad creada: Yoga'),
     c('scheduling.activity.updated', { activityId, changedFields: ['name', 'kind'] }, ['ACTIVITY', activityId], 'Actividad modificada (nombre, tipo)'),
