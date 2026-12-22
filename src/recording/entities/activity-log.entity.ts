@@ -1,10 +1,5 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
-/**
- * `activity_logs`, the partitioned parent: rows are written and read only
- * through it, and the database routes each to its month. Insert and select
- * only - the table refuses every change.
- */
 @Entity('activity_logs')
 export class ActivityLog {
   @PrimaryColumn('uuid') id!: string;
@@ -20,7 +15,6 @@ export class ActivityLog {
   @Column('uuid', { nullable: true }) relatedId!: string | null;
   @Column('text') description!: string;
   @Column('boolean') recognised!: boolean;
-  // Part of the primary key: a partitioned table's keys must contain the partition key.
   @PrimaryColumn('timestamptz') occurredAt!: Date;
   @Column('timestamptz', { default: () => 'now()' }) recordedAt!: Date;
 }

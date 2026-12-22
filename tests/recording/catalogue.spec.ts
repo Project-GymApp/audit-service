@@ -4,12 +4,6 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { waitFor } from '../support/wait';
 
-/**
- * Every event type a running producer publishes becomes exactly the record
- * the event contract describes,
- * end to end through the broker. The not-yet-built producers' types are
- * covered through the mapping in tests/unit/catalogue.spec.ts.
- */
 describe('every catalogued event becomes its record (US1)', () => {
   let service: RunningService;
   let broker: TestBroker;
@@ -44,7 +38,6 @@ describe('every catalogued event becomes its record (US1)', () => {
     expect([row.related_type, row.related_id]).toEqual(k.related ?? [null, null]);
     expect(row.description).toBe(k.description);
     expect(row.recognised).toBe(true);
-    // The time of the action, not of its arrival.
     expect(row.occurred_at.toISOString()).toBe(occurredAt);
   });
 });

@@ -4,11 +4,6 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { waitFor } from '../support/wait';
 
-/**
- * Only a type's allowlisted fields reach the trail. Every
- * catalogued type is published with its payload salted by values that must
- * never be recorded, and none may appear in a record, a log line or a metric.
- */
 const SALT = {
   email: 'leak.salt@example.test',
   phone: '+57 300 000 0000',

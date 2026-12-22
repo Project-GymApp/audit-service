@@ -10,12 +10,6 @@ import { ActivityLog } from '../recording/entities/activity-log.entity';
 export class ActivityService {
   constructor(private readonly transaction: TenantTransaction) {}
 
-  /**
-   * Newest first, keyset-paged on (occurred_at, id): a record inserted while a
-   * reader pages never shifts a page. One more row than asked is read to know
-   * whether another page exists. The entity filter also matches the related
-   * entity, so a client's history includes their payments.
-   */
   async find(tenantId: string, f: ActivityFilter): Promise<{ items: ActivityItem[]; next?: Cursor }> {
     const rows = await this.transaction.run(tenantId, (em) => {
       const q = em

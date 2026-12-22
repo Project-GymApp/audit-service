@@ -3,7 +3,6 @@ import { createCore, serve, shutdown } from '../../src/app';
 import type { Listeners } from '../../src/common/interfaces/listeners.interface';
 import { appUrl, ownerUrl } from './db';
 
-/** The environment a test instance runs with. Overrides win. */
 export function testEnv(overrides: Record<string, string> = {}): NodeJS.ProcessEnv {
   return {
     DATABASE_URL: appUrl(),
@@ -15,7 +14,6 @@ export function testEnv(overrides: Record<string, string> = {}): NodeJS.ProcessE
   };
 }
 
-/** One running instance: core and both listeners on free ports. */
 export class RunningService {
   private constructor(
     readonly core: INestApplicationContext,

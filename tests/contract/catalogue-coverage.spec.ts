@@ -2,13 +2,6 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CATALOGUE } from '../../src/recording/catalogue';
 
-/**
- * The catalogue covers every event type the platform routes to Audit,
- * and every event type the running producers actually publish. Read from
- * the specification and the producers' own repositories, the way Auth checks
- * its contracts against its neighbours. A missing repository fails; it never
- * skips - a coverage test that can silently cover nothing is worse than none.
- */
 const ROOT = resolve(__dirname, '..', '..', '..');
 const SPECS_DIR = process.env.SPECS_DIR ?? resolve(ROOT, '..', 'specs');
 const REPOS: Record<string, string> = {
@@ -21,10 +14,8 @@ const REPOS: Record<string, string> = {
   subscription: process.env.SUBSCRIPTION_REPO ?? join(ROOT, 'platform-subscription-service'),
 };
 
-/** The one event in the platform Audit must never receive. */
 const NEVER_CONSUMED = new Set([
   'notification.message.send',
-  // Permission codes of Platform Subscription, which read like two-part event types but are not events.
   'subscription.read',
   'subscription.manage',
 ]);
@@ -51,7 +42,6 @@ describe('catalogue coverage', () => {
 
   it.each(Object.entries(REPOS))('maps every event type %s publishes', (producer, repo) => {
     expect(existsSync(repo)).toBe(true);
-    // Platform Subscription's events have two parts (`subscription.activated`), the others three.
     const shape = producer === 'subscription' ? '[A-Za-z]+' : '[A-Za-z]+\\.[A-Za-z]+';
     const pattern = new RegExp(`["'](${producer}\\.${shape})["']`, 'g');
     const published = new Set<string>();

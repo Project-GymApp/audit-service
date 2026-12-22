@@ -1,6 +1,5 @@
 import { ValidateBy, type ValidationOptions } from 'class-validator';
 
-/** An event type whose first segment is the producer named by `property` on the same object. */
 export const IsEventTypeOf = (property: string, options?: ValidationOptions) =>
   ValidateBy(
     {

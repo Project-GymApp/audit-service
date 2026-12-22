@@ -1,9 +1,7 @@
 import { Client } from 'pg';
 
-/** Password migration 001 gives `audit_app` in tests. Never a real one. */
 export const TEST_APP_PASSWORD = 'app_password_for_tests_only';
 
-/** The owner URL with the restricted application role swapped in. */
 export function appUrlFrom(ownerUrl: string): string {
   const url = new URL(ownerUrl);
   url.username = 'audit_app';
@@ -21,14 +19,12 @@ export function appUrl(): string {
   return process.env.TEST_APP_DB_URL ?? appUrlFrom(ownerUrl());
 }
 
-/** A raw client, bypassing src/database entirely - isolation tests use it on purpose. */
 export async function rawClient(url: string): Promise<Client> {
   const client = new Client({ connectionString: url });
   await client.connect();
   return client;
 }
 
-/** Runs `work` in a transaction with `virtue.tenant_id` set, as the app would. */
 export async function inTenant<T>(client: Client, tenantId: string | null, work: () => Promise<T>): Promise<T> {
   await client.query('BEGIN');
   try {
@@ -60,11 +56,6 @@ export interface Row {
   recorded_at: Date;
 }
 
-/**
- * Every record for `tenantId`, read as the owner. Filtered explicitly: the
- * test database's owner may be a superuser, which row-level security never
- * binds - isolation itself is proven as audit_app, in tests/isolation.
- */
 export async function records(tenantId: string): Promise<Row[]> {
   const owner = await rawClient(ownerUrl());
   try {
@@ -76,7 +67,6 @@ export async function records(tenantId: string): Promise<Row[]> {
   }
 }
 
-/** Inserts one record through `client` - which must already be inside a transaction with the tenant set. */
 export async function insertRecord(client: Client, tenantId: string, occurredAt: Date = new Date()): Promise<string> {
   const id = (await client.query<{ id: string }>('SELECT gen_random_uuid() AS id')).rows[0].id;
   await client.query(
@@ -89,7 +79,6 @@ export async function insertRecord(client: Client, tenantId: string, occurredAt:
   return id;
 }
 
-/** The partition holding `when`, e.g. activity_logs_2026_12. */
 export function partitionOf(when: Date): string {
   return `activity_logs_${when.toISOString().slice(0, 7).replace('-', '_')}`;
 }
@@ -104,7 +93,6 @@ export interface Seed {
   action?: string;
 }
 
-/** Inserts records for `tenantId` as audit_app, the way the service writes them. Returns their ids in order. */
 export async function seed(tenantId: string, rows: Seed[]): Promise<string[]> {
   const app = await rawClient(appUrl());
   try {

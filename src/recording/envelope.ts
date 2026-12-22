@@ -2,10 +2,6 @@ import { ValidationFailed, parseAs } from '../common/validation/parse-as';
 import { ActivityEnvelopeDto } from './dto/activity-envelope.dto';
 import type { Parsed, SetAsideReason } from './interfaces/envelope.interface';
 
-/**
- * Which rule a failing field breaks, in the order the rules are checked: when
- * several break, the first one named here is the reason given.
- */
 const RULES: ReadonlyArray<readonly [SetAsideReason, readonly string[]]> = [
   ['tenant', ['tenantId']],
   ['event-id', ['eventId']],
@@ -16,12 +12,6 @@ const RULES: ReadonlyArray<readonly [SetAsideReason, readonly string[]]> = [
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/**
- * The platform's event envelope, checked at the trust boundary. A message
- * breaking a rule is set aside with that rule's code - never recorded, never
- * guessed. `producer` is the one the
- * message's exchange belongs to; the event type must carry it.
- */
 export function parseEnvelope(body: Buffer, producer: string | undefined): Parsed {
   let raw: unknown;
   try {
@@ -37,7 +27,6 @@ export function parseEnvelope(body: Buffer, producer: string | undefined): Parse
   } catch (err) {
     if (!(err instanceof ValidationFailed)) throw err;
     const rule = RULES.find(([, fields]) => fields.some((f) => err.fields.includes(f)));
-    // Every validated field belongs to a rule; a miss would be a field added without one.
     return { ok: false, reason: rule ? rule[0] : 'not-json' };
   }
 

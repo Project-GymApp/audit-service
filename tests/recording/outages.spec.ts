@@ -7,11 +7,6 @@ import { Proxy } from '../support/proxy';
 import { RunningService } from '../support/service';
 import { settle, waitFor } from '../support/wait';
 
-/**
- * Nothing in the platform waits for this
- * service, and no outage - of the service, its database or the broker - loses
- * or sets aside an event.
- */
 describe('business never waits for the trail (US4)', () => {
   let broker: TestBroker;
 
@@ -25,7 +20,6 @@ describe('business never waits for the trail (US4)', () => {
   });
 
   it('records a backlog published while it was stopped, once each, with its original times', async () => {
-    // The queue exists from earlier suites; producers publish into it with nobody consuming.
     const live = cases().filter((k) => !FUTURE.includes(k.type.split('.')[0]));
     const tenantId = randomUUID();
     const events = Array.from({ length: 500 }, (_, i) => {
@@ -79,7 +73,6 @@ describe('business never waits for the trail (US4)', () => {
   });
 
   it('starts and reports ready with the broker unreachable, and records once it appears (FR-025)', async () => {
-    // A port that refuses at start, through which the broker later appears.
     const mq = Proxy.for(process.env.TEST_AMQP_URL!);
     await mq.up();
     await mq.down();
@@ -91,10 +84,8 @@ describe('business never waits for the trail (US4)', () => {
       const ready = await fetch(`${await degraded.url('management')}/health/ready`);
       expect(ready.status).toBe(200);
 
-      await mq.up(); // same port again
+      await mq.up();
       const e = envelope('organization.branch.created', { branchId: randomUUID(), name: 'Centro' });
-      // The service declares its queue on connecting; republishing until then is
-      // harmless - copies of one event are one record.
       const row = await waitFor(async () => {
         await publishEvent(broker, e);
         return (await records(e.tenantId))[0];

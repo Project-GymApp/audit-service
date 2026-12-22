@@ -3,10 +3,6 @@ import { seed } from '../support/db';
 import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
-/**
- * As gym A, gym B's entity, staff member and period read
- * exactly like identifiers that never existed.
- */
 describe('C17 never crosses gyms', () => {
   let issuer: TestIssuer;
   let service: RunningService;

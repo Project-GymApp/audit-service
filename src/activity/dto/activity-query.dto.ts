@@ -1,7 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsISO8601, IsInt, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
-/** The activity query's parameters. Unknown parameters are refused by the pipe. */
 export class ActivityQueryDto {
   @IsOptional() @Matches(/^[A-Z_]{1,30}$/) entityType?: string;
   @IsOptional() @IsUUID() entityId?: string;

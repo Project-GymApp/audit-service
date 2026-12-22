@@ -3,27 +3,11 @@ import type { Envelope } from './interfaces/envelope.interface';
 import type { Mapped } from './interfaces/new-record.interface';
 import { codeLabel, fieldLabel, isCoded } from './labels';
 
-/**
- * From event to record, for every event type the platform routes here.
- * For each type: what the record is about, what else it
- * concerns, the payload fields it may read (the allowlist), and the Spanish
- * description. **No payload field outside a type's allowlist is ever read**
- * - which is what keeps a field a producer adds tomorrow out of the
- * trail.
- *
- * The description is rendered here, at write time, and stored: a record says
- * what was true when it happened, and a later wording change must not rewrite
- * it.
- */
 interface Entry {
-  /** The kind of thing acted on. */
   readonly entity: string;
-  /** The payload field holding its identifier; absent for kinds that have none. */
   readonly entityField?: string;
-  /** The identifier may be null (auth.session.revoked for a whole gym). */
   readonly entityNullable?: boolean;
   readonly related?: { readonly type: string; readonly field: string };
-  /** `{field}` is an allowlisted payload field. */
   readonly template: string;
 }
 
@@ -36,7 +20,6 @@ const e = (entity: string, entityField: string | undefined, template: string, ex
 const client = { related: { type: 'CLIENT', field: 'clientId' } };
 
 export const CATALOGUE: Readonly<Record<string, Entry>> = {
-  // Organization (002)
   'organization.tenant.provisioned': e('TENANT', 'tenantId', 'Gimnasio creado: {name}'),
   'organization.tenant.updated': e('TENANT', 'tenantId', 'Datos del gimnasio modificados ({changedFields})'),
   'organization.tenant.suspended': e('TENANT', 'tenantId', 'Gimnasio suspendido'),
@@ -46,7 +29,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'organization.branch.deactivated': e('BRANCH', 'branchId', 'Sede cerrada'),
   'organization.configuration.changed': e('CONFIGURATION', undefined, 'Configuración modificada ({changedFields})'),
 
-  // People (003)
   'people.client.registered': e('CLIENT', 'clientId', 'Cliente registrado: {displayName}'),
   'people.client.updated': e('CLIENT', 'clientId', 'Cliente modificado ({changedFields})'),
   'people.client.deactivated': e('CLIENT', 'clientId', 'Cliente desactivado'),
@@ -56,22 +38,18 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'people.staff.deactivated': e('STAFF', 'staffId', 'Empleado desactivado'),
   'people.staff.branchChanged': e('STAFF', 'staffId', 'Sede principal del empleado cambiada'),
 
-  // Auth (004)
   'auth.role.changed': e('ROLE', 'roleId', 'Rol {roleName}: {change}'),
   'auth.staffPermissions.changed': e('STAFF', 'staffId', 'Permisos de un empleado modificados'),
   'auth.session.revoked': e('STAFF', 'staffId', 'Sesiones cerradas ({reason})', { entityNullable: true }),
   'auth.credential.created': e('STAFF', 'staffId', 'Acceso creado para un empleado'),
   'auth.credential.destroyed': e('STAFF', 'staffId', 'Acceso eliminado para un empleado'),
   'auth.secret.changed': e('STAFF', 'staffId', 'Contraseña establecida ({occasion})'),
-  // Client portal (013): given on enrollment (SYSTEM) or by staff; withdrawn by staff or on deactivation.
   'auth.clientAccess.given': e('CLIENT', 'clientId', 'Acceso al portal dado a un cliente'),
   'auth.clientAccess.withdrawn': e('CLIENT', 'clientId', 'Acceso al portal retirado a un cliente'),
 
-  // Notification (005)
   'notification.message.delivered': e('MESSAGE', undefined, 'Mensaje entregado: {messageType}'),
   'notification.message.abandoned': e('MESSAGE', undefined, 'Mensaje no entregado: {messageType} ({reason})'),
 
-  // Platform Subscription (010), Catalog (007), Membership & Billing (008)
   'subscription.activated': e('SUBSCRIPTION', undefined, 'Suscripción activada: {planName}'),
   'subscription.changed': e('SUBSCRIPTION', undefined, 'Suscripción cambiada: {fromPlan} → {toPlan}'),
   'subscription.expired': e('SUBSCRIPTION', undefined, 'Suscripción vencida'),
@@ -92,7 +70,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'billing.membership.ended': e('MEMBERSHIP', 'membershipId', 'Membresía finalizada ({reason})', client),
   'billing.charge.voided': e('CHARGE', 'chargeId', 'Cobro anulado ({reason})', client),
 
-  // Scheduling (014). A client's own booking and cancellation carry the client as actor.
   'scheduling.activity.created': e('ACTIVITY', 'activityId', 'Actividad creada: {name}'),
   'scheduling.activity.updated': e('ACTIVITY', 'activityId', 'Actividad modificada ({changedFields})'),
   'scheduling.activity.archived': e('ACTIVITY', 'activityId', 'Actividad archivada'),
@@ -107,7 +84,6 @@ export const CATALOGUE: Readonly<Record<string, Entry>> = {
   'scheduling.booking.cancelled': e('BOOKING', 'bookingId', 'Reserva cancelada ({endedAs})', client),
 };
 
-/** A descriptor is text, bounded and on one line. */
 const MAX_DESCRIPTOR = 120;
 const PLACEHOLDER = /\{([A-Za-z]+)\}/g;
 
@@ -123,7 +99,6 @@ export function toRecord(env: Envelope): Mapped {
   const entry = CATALOGUE[env.eventType];
 
   if (!entry) {
-    // A type not catalogued yet: recorded, generically, with nothing read from the payload.
     const kind = (env.eventType.split('.')[1] ?? 'unknown').toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 30) || 'UNKNOWN';
     return {
       ok: true,
@@ -162,11 +137,6 @@ export function toRecord(env: Envelope): Mapped {
   };
 }
 
-/**
- * Fills each `{field}` from the payload. Only fields named in the template are
- * read - the template IS the allowlist. A missing one drops its segment, so the
- * description says less rather than showing a hole.
- */
 function render(template: string, payload: Readonly<Record<string, unknown>>): string {
   const values = new Map<string, string>();
   for (const [, field] of template.matchAll(PLACEHOLDER)) {

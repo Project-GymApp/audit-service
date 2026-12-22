@@ -1,6 +1,5 @@
 import type { Cursor } from './cursor.interface';
 
-/** One page of the trail, read inside the gym's own scope. */
 export interface ActivityFilter {
   readonly entityType?: string;
   readonly entityId?: string;

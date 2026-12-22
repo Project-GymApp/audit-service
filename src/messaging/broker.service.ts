@@ -3,21 +3,6 @@ import { Logger, errorCode } from '../observability/logging';
 import type { Delivery, MessageHandler } from './interfaces/delivery.interface';
 import { declareTopology } from './topology';
 
-/**
- * Owns the broker connection and keeps it alive.
- *
- * `start()` never throws: the service starts, and serves the activity query, with the broker
- * unreachable. A drop schedules a reconnect, and the consumer is re-attached
- * after every one, so a broker outage delays recording and loses nothing -
- * events wait in the durable queue.
- *
- * A handler answers one of two verdicts:
- * - `ack`: the message is dealt with - recorded, a duplicate, or set aside.
- * - `retry`: this service is unwell (its database is down). The message goes
- *   back to the queue and consumption pauses, with backoff, until a later
- *   attempt succeeds - so an outage never spins through the backlog or
- *   dead-letters it.
- */
 const MAX_PAUSE_MS = 30_000;
 
 export class BrokerService {
@@ -52,7 +37,7 @@ export class BrokerService {
     try {
       const connection = await amqplib.connect(this.url);
       connection.on('close', () => this.handleDrop('connection closed'));
-      connection.on('error', () => undefined); // 'close' always follows
+      connection.on('error', () => undefined);
       const publishChannel = await connection.createConfirmChannel();
       publishChannel.on('error', () => undefined);
       await declareTopology(publishChannel);
@@ -81,7 +66,6 @@ export class BrokerService {
     this.reconnectTimer.unref?.();
   }
 
-  /** Registers the one consumer; attaches now if connected, and after every reconnect. */
   async consume(queue: string, handler: MessageHandler): Promise<void> {
     this.consumer = { queue, handler };
     if (this.consumeChannel) await this.attach();
@@ -107,15 +91,13 @@ export class BrokerService {
           void this.pause();
         }
       },
-      // A handler that throws has not decided: treat it as unwell, never as bad input.
       () => {
         ch.nack(msg, false, true);
         void this.pause();
       },
-    ).catch(() => undefined); // channel closed under us; redelivery follows
+    ).catch(() => undefined);
   }
 
-  /** Stops consuming for a while; in-flight messages already nacked are redelivered on resume. */
   private async pause(): Promise<void> {
     if (this.resumeTimer || !this.consumer) return;
     this.pauseMs = Math.min(this.pauseMs ? this.pauseMs * 2 : this.firstPauseMs, MAX_PAUSE_MS);
@@ -130,10 +112,6 @@ export class BrokerService {
     if (tag) await this.consumeChannel?.cancel(tag).catch(() => undefined);
   }
 
-  /**
-   * Publishes `body` byte-for-byte, with `headers`, and resolves on the broker's
-   * confirm. Used to set an event aside without altering it.
-   */
   publishRaw(exchange: string, routingKey: string, body: Buffer, headers: Record<string, string>): Promise<void> {
     const channel = this.publishChannel;
     if (!channel) return Promise.reject(new Error('broker not connected'));
@@ -157,7 +135,6 @@ export class BrokerService {
       await this.publishChannel?.close();
       await this.connection?.close();
     } catch {
-      // Closing a broken connection is not an error worth reporting.
     }
     this.publishChannel = undefined;
     this.consumeChannel = undefined;

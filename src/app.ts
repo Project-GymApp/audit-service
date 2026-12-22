@@ -11,28 +11,16 @@ import { HealthModule } from './health/health.module';
 import { correlationMiddleware } from './observability/correlation';
 import { SharedModule } from './shared.module';
 
-/**
- * Two listeners, each its own Nest application over the one
- * core:
- *
- * - 8085  `/internal/v1/activity`, for Reporting only
- * - 8185  health and metrics
- *
- * No operator port: nothing here is written by an operator.
- */
 export const API_MODULES: Type[] = [ActivityModule];
 export const MANAGEMENT_MODULES: Type[] = [HealthModule];
 
-/** Builds the core and runs its bootstrap hooks. Rejects before any port opens on bad configuration. */
 export function createCore(env: NodeJS.ProcessEnv = process.env): Promise<INestApplicationContext> {
-  // abortOnError: false, or Nest calls process.abort() instead of rejecting.
   return NestFactory.createApplicationContext(CoreModule.forRoot(env), { logger: false, abortOnError: false });
 }
 
 @Module({})
 class ListenerModule {}
 
-/** Opens the two listeners over `core`. Port 0 picks a free port, for tests. */
 export async function serve(core: INestApplicationContext, ports?: { application: number; management: number }): Promise<Listeners> {
   const config = core.get<ConfigService<AppConfig, true>>(ConfigService);
   const p = ports ?? {
@@ -54,7 +42,6 @@ export async function serve(core: INestApplicationContext, ports?: { application
   };
 }
 
-/** Listeners first, then the core: consumer, broker, pool. */
 export async function shutdown(core: INestApplicationContext, listeners: Listeners): Promise<void> {
   for (const app of Object.values(listeners)) await app.close();
   await core.close();

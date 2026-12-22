@@ -46,6 +46,15 @@ openapi/audit.yaml      C17; tests/contract/openapi-conformance.spec.ts holds th
 4. **`BYPASSRLS`, a connection, data source or repository obtained outside `TenantTransaction`, a cache.**
    `tests/isolation/`, `tests/architecture/db-access.spec.ts`, ESLint.
 
+## Reasons the code does not show
+
+The code carries no comments (constitution, Principle X). What a change here could break without noticing:
+
+- **Logs keep an allowlist of fields.** Anything not on the list is dropped, and the logger is given identifiers, never an event. A failed health check or a wrong setting is reported without its value: a driver error can name hosts and roles.
+- **Metrics carry no tenant label.** Tenant identity is in logs and traces; a label would create a series per gym.
+- **Readiness does not include the broker.** The activity query needs only the database, and recording resumes on reconnection.
+- **The secrets suite runs first** (`tests/sequencer.js`), so its failure is never lost in the output.
+
 ## Local development
 
 ```bash

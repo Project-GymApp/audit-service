@@ -1,4 +1,3 @@
-/** A refusal this service means to give, with fixed text: nothing from the request is echoed. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,

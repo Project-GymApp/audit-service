@@ -1,8 +1,3 @@
-/**
- * Spanish labels for the names and codes an event may carry.
- * A name or code not listed is shown as it is: a plainly worded entry beats a
- * gap, and an unknown label is a missing row here, not a reason to refuse.
- */
 const FIELDS: Record<string, string> = {
   name: 'nombre',
   address: 'dirección',
@@ -28,20 +23,17 @@ const FIELDS: Record<string, string> = {
   emergencyContactPhone: 'teléfono de emergencia',
   notes: 'observaciones',
   position: 'cargo',
-  // People reports changes by group, not by field (003).
   person: 'datos personales',
   profile: 'ficha',
   hireDate: 'fecha de ingreso',
   positionId: 'cargo',
   mainBranch: 'sede principal',
   basePrice: 'precio base',
-  // The names of the fields a Catalog change event lists.
   description: 'descripción',
   duration: 'duración',
   branches: 'sedes',
   durationDays: 'duración',
   includedActivities: 'actividades incluidas',
-  // Scheduling (014).
   kind: 'tipo',
   rule: 'repetición',
   localDate: 'fecha',
@@ -83,12 +75,10 @@ export function fieldLabel(name: string): string {
   return FIELDS[name] ?? name;
 }
 
-/** The label for a coded value of payload field `field`, or the code itself. */
 export function codeLabel(field: string, code: string): string {
   return CODES[field]?.[code] ?? code;
 }
 
-/** Whether `field` holds a code rather than free text. */
 export function isCoded(field: string): boolean {
   return field in CODES;
 }

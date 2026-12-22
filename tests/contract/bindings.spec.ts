@@ -5,10 +5,6 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { settle, waitFor } from '../support/wait';
 
-/**
- * The queue's bindings are exactly the contract's, and Auth's delivery requests - which
- * carry capabilities - never reach this service.
- */
 describe('broker bindings', () => {
   it('match the contract exactly', () => {
     expect(BINDINGS.map((b) => [b.exchange, b.key])).toEqual([
@@ -40,7 +36,6 @@ describe('broker bindings', () => {
 
     it('never receives a delivery request on the notification exchange', async () => {
       const tenantId = randomUUID();
-      // Shaped like an envelope on purpose: if it arrived, it would be recordable.
       const request = { ...envelope('notification.message.send', { capability: 'cap-must-never-arrive' }, { tenantId, staffId: null }) };
       await broker.publish('notification', 'message.send', request);
 

@@ -2,12 +2,6 @@ import { randomUUID } from 'node:crypto';
 import type { Client } from 'pg';
 import { appUrl, inTenant, insertRecord, ownerUrl, rawClient } from '../support/db';
 
-/**
- * The platform's isolation guarantees, ported by name from Organization
- * (database role, RLS direct, tenant variable required, RLS write guard,
- * schema audit), proven as audit_app through a raw client - so they cannot
- * depend on application code.
- */
 describe('two gyms never meet (US5)', () => {
   let app: Client;
   let owner: Client;
@@ -79,7 +73,6 @@ describe('two gyms never meet (US5)', () => {
       const parents = rows.filter((r) => !r.partition);
       expect(parents.map((r) => r.relname)).toEqual(['activity_logs']);
       expect(parents.every((r) => r.rls && r.forced)).toBe(true);
-      // Partitions carry no policy of their own; the grant test shows audit_app cannot reach them.
       expect(rows.filter((r) => r.partition).every((r) => r.relname.startsWith('activity_logs_'))).toBe(true);
     });
   });

@@ -7,10 +7,6 @@ import { decodeCursor, encodeCursor } from './cursor';
 import { ActivityQueryDto } from './dto/activity-query.dto';
 import type { Cursor } from './interfaces/cursor.interface';
 
-/**
- * Reporting's read of one gym's trail. The
- * guard runs before validation, so every 400 is given only to a verified caller.
- */
 @Controller('internal/v1/activity')
 @UseGuards(ServiceTokenGuard)
 export class ActivityController {

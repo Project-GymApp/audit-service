@@ -3,7 +3,6 @@ import { seed } from '../support/db';
 import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
-/** The activity query's filters, order, paging and refusals, as its contract states them. */
 interface Item {
   id: string;
   action: string;
@@ -26,7 +25,7 @@ describe('C17 - query activity', () => {
   const gym = randomUUID();
   const client = randomUUID();
   const staff = randomUUID();
-  const t0 = Date.now() - 60 * 60_000; // an hour ago, within this month's or last month's partition
+  const t0 = Date.now() - 60 * 60_000;
   const at = (minutes: number) => new Date(t0 + minutes * 60_000);
 
   beforeAll(async () => {
@@ -82,7 +81,6 @@ describe('C17 - query activity', () => {
     expect(first.items.map((i) => i.occurredAt)).toEqual([5, 4].map((m) => at(m).toISOString()));
     expect(first.nextCursor).toEqual(expect.any(String));
 
-    // A newer record lands between the two reads.
     await seed(gym, [{ occurredAt: at(6) }]);
 
     const second = await items(`?limit=2&cursor=${encodeURIComponent(first.nextCursor!)}`);

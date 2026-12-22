@@ -3,13 +3,6 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { SignJWT, importPKCS8 } from 'jose';
 
-/**
- * Prints a C17 service token (001 C21: aud audit, scope audit:activity-read)
- * signed with Auth's local development key - the stand-in for Reporting until
- * Reporting exists (quickstart prerequisite 4). Development keys only.
- *
- *   AUTH_SIGNING_KEYS_DIR=../../platform/.local/auth-keys AUTH_SIGNING_KID=dev-1 pnpm dev:token
- */
 async function main(): Promise<void> {
   const dir = process.env.AUTH_SIGNING_KEYS_DIR;
   const kid = process.env.AUTH_SIGNING_KID ?? 'dev-1';

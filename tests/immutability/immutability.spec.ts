@@ -2,18 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { Client } from 'pg';
 import { appUrl, inTenant, insertRecord, ownerUrl, partitionOf, rawClient } from '../support/db';
 
-/**
- * No role can change or remove a record - not
- * the application role (no grant), and not the owner (triggers) - on the
- * parent table or directly on a partition, including one created long after
- * the migration ran.
- */
 describe('records are immutable (US2)', () => {
   let app: Client;
   let owner: Client;
   const tenantId = randomUUID();
   const now = new Date();
-  // A month the migration did not create: made later by maintenance, as it would be in production.
   const later = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 2, 15));
   let recordId: string;
   let laterId: string;

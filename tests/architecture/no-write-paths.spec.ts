@@ -1,11 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-/**
- * The only write in this service is the insert of a new record.
- * No statement anywhere changes or removes one, no route accepts anything but
- * GET, and partition maintenance never detaches or drops a month.
- */
 const SRC = join(__dirname, '..', '..', 'src');
 
 function files(dir: string): string[] {

@@ -3,11 +3,6 @@ import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import { SignJWT, exportJWK, generateKeyPair, type KeyLike } from 'jose';
 
-/**
- * A stand-in for Auth's key set: one RS256 key, published as a JWKS on a local
- * port, and the two kinds of token Auth issues - service tokens and staff
- * sessions - so the activity query's refusals can be tested exactly.
- */
 export class TestIssuer {
   private constructor(
     private readonly key: KeyLike,
@@ -26,7 +21,6 @@ export class TestIssuer {
     return new TestIssuer(privateKey, server, `http://127.0.0.1:${port}/jwks.json`);
   }
 
-  /** A service token as Auth issues it; every field overridable to build a wrong one. */
   service(opts: { aud?: string; scope?: string; expiresIn?: number; typ?: string; tokenUse?: string } = {}): Promise<string> {
     const now = Math.floor(Date.now() / 1000);
     const exp = now + (opts.expiresIn ?? 300);
@@ -41,7 +35,6 @@ export class TestIssuer {
       .sign(this.key);
   }
 
-  /** A staff session: no audience, no scope, no token_use. */
   session(tenantId: string): Promise<string> {
     return new SignJWT({ tenant: tenantId, staff: randomUUID(), perms: ['clients.read'] })
       .setProtectedHeader({ alg: 'RS256', typ: 'JWT', kid: 'test-1' })
@@ -52,7 +45,6 @@ export class TestIssuer {
       .sign(this.key);
   }
 
-  /** An operator's token (015), as the console gets it from Auth. No route of this service takes one. */
   operatorToken(): Promise<string> {
     return new SignJWT({ token_use: 'operator', sid: randomUUID() })
       .setProtectedHeader({ alg: 'RS256', typ: 'op+jwt', kid: 'test-1' })

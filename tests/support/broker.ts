@@ -1,7 +1,6 @@
 import amqplib, { type ChannelModel, type ConfirmChannel } from 'amqplib';
 import { randomUUID } from 'node:crypto';
 
-/** Publishes as a producer would, and reads what this service set aside. */
 export class TestBroker {
   private constructor(
     private readonly connection: ChannelModel,
@@ -16,7 +15,6 @@ export class TestBroker {
     return new TestBroker(connection, channel);
   }
 
-  /** Publishes `body` (an object is JSON-encoded; a string or Buffer goes as is) and waits for the confirm. */
   async publish(exchange: string, routingKey: string, body: unknown): Promise<void> {
     await this.channel.assertExchange(exchange, 'topic', { durable: true });
     const bytes = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
@@ -24,7 +22,6 @@ export class TestBroker {
     await this.channel.waitForConfirms();
   }
 
-  /** Drains a queue, returning each message's body and headers. */
   async drain(queue: string): Promise<Array<{ body: Buffer; headers: Record<string, unknown> }>> {
     const found: Array<{ body: Buffer; headers: Record<string, unknown> }> = [];
     for (;;) {
@@ -44,7 +41,6 @@ export class TestBroker {
   }
 }
 
-/** The exchange each producer publishes to. */
 export const EXCHANGE: Record<string, string> = {
   organization: 'virtue.organization',
   people: 'virtue.people',
@@ -60,11 +56,9 @@ export interface EnvelopeOptions {
   eventId?: string;
   occurredAt?: string;
   staffId?: string | null;
-  /** A client acting on their own record (013): no staff member. */
   client?: boolean;
 }
 
-/** The platform's event envelope for `eventType`; a staff actor unless `staffId` is null. */
 export function envelope(eventType: string, payload: Record<string, unknown>, options: EnvelopeOptions = {}) {
   const staffId = options.staffId === undefined ? randomUUID() : options.staffId;
   return {
@@ -80,7 +74,6 @@ export function envelope(eventType: string, payload: Record<string, unknown>, op
   };
 }
 
-/** Publishes an envelope to its producer's exchange, keyed by its event type. */
 export async function publishEvent(broker: TestBroker, event: ReturnType<typeof envelope>): Promise<void> {
   const producer = event.eventType.split('.')[0];
   await broker.publish(EXCHANGE[producer] ?? `virtue.${producer}`, event.eventType, event);

@@ -5,10 +5,6 @@ import { records } from '../support/db';
 import { RunningService } from '../support/service';
 import { waitFor } from '../support/wait';
 
-/**
- * Every envelope rule of the event contract sets an event aside - unrecorded, body
- * byte-identical, with its reason - and the trail carries on.
- */
 const valid = () => envelope('people.client.registered', { clientId: randomUUID(), displayName: 'Ana' });
 const without = (key: string) => {
   const e: Record<string, unknown> = { ...valid() };
@@ -59,7 +55,6 @@ describe('an unattributable event is set aside, never guessed (US6)', () => {
     const bytes = Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
     await broker.publish(exchange, key, bytes);
 
-    // A valid event right behind it is still recorded: one bad event stops nothing.
     const next = valid();
     await publishEvent(broker, next);
     expect(await waitFor(async () => (await records(next.tenantId)).length === 1)).toBe(true);

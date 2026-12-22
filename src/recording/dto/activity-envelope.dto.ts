@@ -5,10 +5,8 @@ import { IsNotFarFuture } from '../../common/validators/is-not-far-future';
 
 const EVENT_TYPE = /^[a-z]+(\.[A-Za-z]+){1,4}$/;
 const ISO_8601 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
-/** An action dated further ahead than this is a broken clock, not an action. */
 const MAX_FUTURE_MS = 24 * 60 * 60 * 1000;
 
-/** The platform's event envelope. Other fields are ignored. */
 export class ActivityEnvelopeDto {
   @IsUUID('loose') tenantId!: string;
   @IsUUID('loose') eventId!: string;
@@ -16,7 +14,6 @@ export class ActivityEnvelopeDto {
   @IsIn(['STAFF', 'SYSTEM', 'CLIENT', 'VIRTUE']) actorType!: 'STAFF' | 'SYSTEM' | 'CLIENT' | 'VIRTUE';
   @IsActorStaffId('actorType') actorStaffId?: string | null;
   @Matches(EVENT_TYPE) @IsEventTypeOf('producer') eventType!: string;
-  /** Not the body's own: the producer whose exchange delivered the message, set by the reader. */
   @IsString() producer!: string;
   @Allow() payload?: unknown;
 }

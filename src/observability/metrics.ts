@@ -1,11 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Counter, Gauge, Registry } from 'prom-client';
 
-/**
- * No tenant label: tenant identity is in logs and traces,
- * without a series per gym. No label carries an identifier
- * or a payload value; `type` is an event type, `reason` a closed set of codes.
- */
 @Injectable()
 export class Metrics {
   readonly registry = new Registry();

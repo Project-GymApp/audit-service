@@ -5,10 +5,6 @@ import { RequestMethod, type Type } from '@nestjs/common';
 import { ActivityController } from '../../src/activity/activity.controller';
 import { API_MODULES } from '../../src/app';
 
-/**
- * openapi/audit.yaml is the published contract: every route served on 8085 is
- * documented there and nothing documented is missing from the service.
- */
 const doc = readFileSync(join(__dirname, '..', '..', 'openapi', 'audit.yaml'), 'utf8');
 
 function documented(): string[] {

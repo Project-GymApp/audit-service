@@ -1,17 +1,6 @@
 import type { Channel } from 'amqplib';
 import type { Binding } from './interfaces/binding.interface';
 
-/**
- * One durable queue bound to each producer's topic exchange by that producer's
- * own prefix - so a new event type a producer ships reaches the trail with no
- * change here.
- *
- * The `notification` binding is deliberately narrow. That exchange also
- * carries Auth's delivery requests (`message.send`), the only messages in the
- * platform holding a capability. `notification.message.#` matches the two
- * delivery notices and nothing else; tests/contract/bindings.spec.ts fails on
- * anything wider.
- */
 export const ACTIVITY_QUEUE = 'audit.activity';
 export const DEAD_LETTER_EXCHANGE = 'audit.dlx';
 export const DEAD_LETTER_QUEUE = 'audit.activity.dlq';
@@ -27,15 +16,10 @@ export const BINDINGS: readonly Binding[] = [
   { exchange: 'subscription', key: 'subscription.#', producer: 'subscription' },
 ];
 
-/** The producer an exchange belongs to, or undefined for an exchange we do not bind. */
 export function producerOf(exchange: string): string | undefined {
   return BINDINGS.find((b) => b.exchange === exchange)?.producer;
 }
 
-/**
- * Asserting a producer's exchange with the arguments it declares is idempotent,
- * and lets this service start before its producers have.
- */
 export async function declareTopology(channel: Channel): Promise<void> {
   await channel.assertExchange(DEAD_LETTER_EXCHANGE, 'direct', { durable: true });
   await channel.assertQueue(DEAD_LETTER_QUEUE, { durable: true });

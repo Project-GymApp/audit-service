@@ -1,10 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-/**
- * The expected record for every event type in the event contract,
- * written out from the contract - not derived from src/recording/catalogue.ts,
- * or the tests would check the code against itself.
- */
 const id = () => randomUUID();
 
 export interface Case {
@@ -89,5 +84,4 @@ export function cases(): Case[] {
 }
 
 
-/** Producers not built yet: no exchange is bound for them. None now: Platform Subscription is bound. */
 export const FUTURE: string[] = [];

@@ -4,11 +4,6 @@ import { ownerUrl, rawClient } from '../support/db';
 import { RunningService } from '../support/service';
 import { TestIssuer } from '../support/tokens';
 
-/**
- * The activity query at scale, scaled to test time: one gym with 100,000 records among 1,000,000.
- * The criterion is 10 million in all; a tenth of it keeps the suite runnable,
- * and the queries are index walks whose cost does not grow with other gyms' rows.
- */
 const GYM_ROWS = 100_000;
 const OTHER_ROWS = 900_000;
 
@@ -27,7 +22,6 @@ describe('C17 stays fast at scale (SC-008)', () => {
     const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
     await owner.query('SELECT ensure_activity_partition($1::date)', [lastMonth.toISOString().slice(0, 10)]);
     const spread = `now() - (random() * interval '20 days')`;
-    // As the owner, in bulk: what is under test is the read, not the write path.
     await owner.query(
       `INSERT INTO activity_logs (id, tenant_id, event_id, producer, action, actor_type, entity_type, entity_id, description, recognised, occurred_at)
        SELECT gen_random_uuid(), $1, gen_random_uuid(), 'people', 'people.client.updated', 'SYSTEM', 'CLIENT',

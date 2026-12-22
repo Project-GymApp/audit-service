@@ -3,11 +3,6 @@ import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from '../config/app-config';
 import { BrokerService } from './broker.service';
 
-/**
- * One broker connection for the process. Connects at bootstrap without ever
- * throwing and closes before the pool, so in-flight messages are
- * requeued rather than half-recorded.
- */
 @Module({
   providers: [
     {
