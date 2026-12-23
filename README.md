@@ -19,6 +19,9 @@ NestJS 11 on Node 24 · PostgreSQL through TypeORM 1.1 (own `DataSource`, no `@n
 
 No operator port: nothing here is written by an operator.
 
+What a client does online is recorded with the client as its author, and what the payment part announces with
+Virtue as its author (017): neither has a staff member.
+
 ```text
 src/
   main.ts, app.ts       core, then the two listeners (as 004's R-014)
